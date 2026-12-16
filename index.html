@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Objectif Sérénité — accès testeurs</title>
+<style>
+:root{--nuit:#1E1B3A;--nuitSoft:#2A2650;--orClair:#E8C547;--subtil:#C9BEF0;--perle:#FCFAF6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--nuit);color:var(--perle);height:100%}
+body{font:15px/1.5 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+#sas{background:var(--nuitSoft);border:1px solid rgba(90,75,176,.6);border-radius:16px;padding:28px 24px;width:min(92vw,360px);text-align:center}
+h1{font-size:17px;font-weight:700;margin-bottom:4px}
+p{font-size:12.5px;color:var(--subtil);margin-bottom:16px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(90,75,176,.6);background:var(--nuit);color:var(--perle);font-size:15px;text-align:center}
+button{margin-top:12px;width:100%;padding:12px;border-radius:10px;border:none;background:var(--orClair);color:var(--nuit);font-size:15px;font-weight:700;cursor:pointer}
+#alerte{margin-top:10px;font-size:12.5px;color:#E89AAE;min-height:16px}
+</style>
+</head>
+<body>
+<div id="sas">
+  <h1>Objectif Sérénité</h1>
+  <p>Site de test — accès réservé aux testeurs.</p>
+  <input id="cle" type="password" placeholder="Mot de passe testeur" autofocus>
+  <button onclick="ouvre()">Entrer</button>
+  <div id="alerte"></div>
+</div>
+<script>
+const EMPREINTE = "f0f9dc288209c777da86782f1f9f70db07c651aa0673737c43667b87b9d23177";
+async function ouvre() {
+  const v = document.getElementById("cle").value;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
+  const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  if (hex === EMPREINTE) {
+    sessionStorage.setItem("os-sas", "1"); localStorage.setItem("os-sas", "1");
+    location.href = "./seance-ex0144.html";
+  } else {
+    document.getElementById("alerte").textContent = "Mot de passe incorrect — contactez Pierre.";
+  }
+}
+document.getElementById("cle").addEventListener("keydown", e => { if (e.key === "Enter") ouvre(); });
+</script>
+</body>
+</html>
