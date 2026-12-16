@@ -1,0 +1,215 @@
+{
+ "note": "Minutage propose : le placement est dit a la fin du relachement, la pression reste calme.",
+ "durees_fichiers_s": {
+  "01_debut": 10.5,
+  "02_contre_pression": 3.08,
+  "03_reancrage": 9.93,
+  "10_norme_coronal": 1.83,
+  "11_relache_a": 2.51,
+  "12_place_coronal": 4.83,
+  "20_norme_troisieme_oeil": 2.35,
+  "21_relache_b": 3.74,
+  "22_place_troisieme_oeil": 3.24,
+  "30_norme_gorge": 1.96,
+  "31_relache_c": 1.96,
+  "32_place_gorge": 5.38,
+  "40_norme_coeur": 2.53,
+  "42_place_coeur": 6.53,
+  "50_norme_plexus": 3.21,
+  "52_place_plexus": 10.03,
+  "60_norme_sacre": 1.83,
+  "62_place_sacre": 6.03,
+  "70_norme_racine": 3.53,
+  "71_relache_d": 2.4,
+  "72_place_racine": 4.23
+ },
+ "temps": [
+  {
+   "temps": "debut",
+   "duree_s": 30,
+   "voix": [
+    {
+     "t": 2,
+     "fichier": "03_reancrage"
+    },
+    {
+     "t": 18.5,
+     "fichier": "01_debut"
+    }
+   ]
+  },
+  {
+   "temps": "coronal",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 0.3,
+     "fichier": "02_contre_pression"
+    },
+    {
+     "t": 4.5,
+     "fichier": "10_norme_coronal"
+    }
+   ]
+  },
+  {
+   "temps": "relache apres coronal",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 0.3,
+     "fichier": "11_relache_a"
+    },
+    {
+     "t": 11.4,
+     "fichier": "22_place_troisieme_oeil"
+    }
+   ]
+  },
+  {
+   "temps": "troisieme_oeil",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 1.5,
+     "fichier": "20_norme_troisieme_oeil"
+    }
+   ]
+  },
+  {
+   "temps": "relache apres troisieme_oeil",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 0.3,
+     "fichier": "21_relache_b"
+    },
+    {
+     "t": 9.2,
+     "fichier": "32_place_gorge"
+    }
+   ]
+  },
+  {
+   "temps": "gorge",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 1.5,
+     "fichier": "30_norme_gorge"
+    }
+   ]
+  },
+  {
+   "temps": "relache apres gorge",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 0.3,
+     "fichier": "31_relache_c"
+    },
+    {
+     "t": 8.1,
+     "fichier": "42_place_coeur"
+    }
+   ]
+  },
+  {
+   "temps": "coeur",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 1.5,
+     "fichier": "40_norme_coeur"
+    }
+   ]
+  },
+  {
+   "temps": "relache apres coeur",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 0.3,
+     "fichier": "11_relache_a"
+    },
+    {
+     "t": 4.6,
+     "fichier": "52_place_plexus"
+    }
+   ]
+  },
+  {
+   "temps": "plexus",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 1.5,
+     "fichier": "50_norme_plexus"
+    }
+   ]
+  },
+  {
+   "temps": "relache apres plexus",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 0.3,
+     "fichier": "21_relache_b"
+    },
+    {
+     "t": 8.6,
+     "fichier": "62_place_sacre"
+    }
+   ]
+  },
+  {
+   "temps": "sacre",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 1.5,
+     "fichier": "60_norme_sacre"
+    }
+   ]
+  },
+  {
+   "temps": "relache apres sacre",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 0.3,
+     "fichier": "31_relache_c"
+    },
+    {
+     "t": 10.4,
+     "fichier": "72_place_racine"
+    }
+   ]
+  },
+  {
+   "temps": "racine",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 1.5,
+     "fichier": "70_norme_racine"
+    }
+   ]
+  },
+  {
+   "temps": "relache apres racine",
+   "duree_s": 15,
+   "voix": [
+    {
+     "t": 0.3,
+     "fichier": "71_relache_d"
+    }
+   ]
+  },
+  {
+   "temps": "fin",
+   "duree_s": 45,
+   "voix": []
+  }
+ ]
+}
