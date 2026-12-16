@@ -28,6 +28,7 @@ body.en-seance [data-pose],body.en-seance #genre,body.en-seance #vue,body.en-sea
 #pied.ouvert{display:block}
 #lienCredits{margin:0 12px 10px;text-align:center;font-size:14px}
 #lienCredits a{color:var(--subtil)}
+@media (max-height:700px){ #scene{min-height:45vh} h1{font-size:20px} #barre button{padding:8px 6px;min-width:70px;font-size:13px} }
 select{background:var(--nuitSoft);color:var(--perle);border:1px solid rgba(90,75,176,.6);border-radius:8px;padding:6px}
 .erreur{margin:8px 12px;padding:12px;border-radius:12px;background:#3a1f2b;border:1px solid #b0647a;font-size:13px}
 </style>
@@ -40,7 +41,7 @@ select{background:var(--nuitSoft);color:var(--perle);border:1px solid rgba(90,75
 <div id="scene"></div>
 <div id="seance">
   <div class="etape" id="etapeTxt">Prêt — appuie sur « Séance guidée »</div>
-  <div class="benefice" id="beneficeTxt">Voix et musique activées — un clic pour les couper.</div>
+  <div class="benefice" id="beneficeTxt">Voix : les enregistrements de Pierre — un clic pour la couper. Musique non activée sur ce site de test.</div>
   <div class="minuteur" id="minuteur">00:00</div>
   <div class="fil"><span id="fil"></span></div>
 </div>
@@ -352,51 +353,62 @@ const CADRES = {
 const camPosC = new THREE.Vector3(0.25, 1.45, 2.9), camCibC = new THREE.Vector3(0, 0.95, 0);
 function cadre(nom) { const c = CADRES[nom] || CADRES.repos; camPosC.set(c.pos[0], c.pos[1], c.pos[2]); camCibC.set(c.cible[0], c.cible[1], c.cible[2]); }
 const SEANCE = [
-  { pose: "repos", fixe: 30, couleur: null, texte: "Pieds au sol, bassin légèrement rentré, regard droit devant. Respire normalement par le nez.", benefice: "Arrête si tu as mal aux épaules ou aux poignets. Si la tête te tourne, ralentis et assieds-toi.", lignes: [
-    { t: 0, v: "Pieds au sol, bassin légèrement rentré, regard droit devant. Respire normalement par le nez." },
-    { t: 15, v: "Presse tes paumes l'une contre l'autre, doucement et également, sans bloquer ton souffle. Visualise la couleur." }
+  { pose: "repos", fixe: 30, couleur: null, texte: "Pieds au sol, bassin légèrement rentré, regard droit devant. On respire normalement par le nez.", benefice: "Arrêter si on a mal aux épaules ou aux poignets. Si la tête tourne, ralentir et s'asseoir.", vox: [
+    { t: 2, fichier: "03_reancrage" },
+    { t: 18.5, fichier: "01_debut" }
   ] },
-  { pose: "s1", fixe: 15, couleur: "#9B6BFF", texte: "Mains jointes au-dessus de la tête, sans toucher le crâne.", benefice: "Chakra coronal — violet", lignes: [
-    { t: 0, v: "Premier centre, le coronal. Mains jointes au-dessus de la tête, sans toucher le crâne. Presse doucement." },
-    { t: 7, v: "Norme pour le chakra coronal." }
+  { pose: "s1", fixe: 15, couleur: "#9B6BFF", texte: "Mains jointes au-dessus de la tête, sans toucher le crâne.", benefice: "Chakra coronal — violet", vox: [
+    { t: 0.3, fichier: "02_contre_pression" },
+    { t: 4.5, fichier: "10_norme_coronal" }
   ] },
-  { pose: "relache", fixe: 15, couleur: null, texte: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds.", benefice: "", voix: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds." },
-  { pose: "s2", fixe: 15, couleur: "#5B62E8", texte: "Mains jointes devant le front, au niveau des sourcils.", benefice: "Chakra du troisième œil — indigo", lignes: [
-    { t: 0, v: "Deuxième centre, le troisième œil. Mains jointes devant le front, au niveau des sourcils. Presse doucement." },
-    { t: 7, v: "Norme pour le chakra du troisième œil." }
+  { pose: "relache", fixe: 15, couleur: null, texte: "On relâche. On bouge. On sourit. Puis on revient bien sur ses pieds.", benefice: "", vox: [
+    { t: 0.3, fichier: "11_relache_a" },
+    { t: 11.4, fichier: "22_place_troisieme_oeil" }
   ] },
-  { pose: "relache", fixe: 15, couleur: null, texte: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds.", benefice: "", voix: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds." },
-  { pose: "s3", fixe: 15, couleur: "#3FA0FF", texte: "Mains jointes au niveau du menton, les pouces contre lui.", benefice: "Chakra de la gorge — bleu", lignes: [
-    { t: 0, v: "Troisième centre, la gorge. Mains jointes au niveau du menton, les pouces contre lui. Presse doucement." },
-    { t: 7, v: "Norme pour le chakra de la gorge." }
+  { pose: "s2", fixe: 15, couleur: "#5B62E8", texte: "Mains jointes devant le front, au niveau des sourcils.", benefice: "Chakra du troisième œil — indigo", vox: [
+    { t: 1.5, fichier: "20_norme_troisieme_oeil" }
   ] },
-  { pose: "relache", fixe: 15, couleur: null, texte: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds.", benefice: "", voix: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds." },
-  { pose: "s4", fixe: 15, couleur: "#3FCB7A", texte: "Mains jointes devant la poitrine, sans la toucher.", benefice: "Chakra du cœur — vert", lignes: [
-    { t: 0, v: "Quatrième centre, le cœur. Mains jointes devant la poitrine, sans la toucher. Presse doucement." },
-    { t: 7, v: "Norme pour le chakra du cœur." }
+  { pose: "relache", fixe: 15, couleur: null, texte: "On relâche. On bouge. On sourit. Puis on revient bien sur ses pieds.", benefice: "", vox: [
+    { t: 0.3, fichier: "21_relache_b" },
+    { t: 9.2, fichier: "32_place_gorge" }
   ] },
-  { pose: "relache", fixe: 15, couleur: null, texte: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds.", benefice: "", voix: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds." },
-  { pose: "s5", fixe: 15, couleur: "#F6D13A", texte: "Mains jointes entre le plexus et le nombril, un peu écartées du corps.", benefice: "Chakra du plexus solaire — jaune", lignes: [
-    { t: 0, v: "Cinquième centre, le plexus solaire. Mains jointes entre le plexus et le nombril, un peu écartées du corps. Presse doucement." },
-    { t: 7, v: "Norme pour le chakra du plexus solaire." }
+  { pose: "s3", fixe: 15, couleur: "#3FA0FF", texte: "Mains jointes au niveau du menton, les pouces contre lui.", benefice: "Chakra de la gorge — bleu", vox: [
+    { t: 1.5, fichier: "30_norme_gorge" }
   ] },
-  { pose: "relache", fixe: 15, couleur: null, texte: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds.", benefice: "", voix: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds." },
-  { pose: "s6", fixe: 15, couleur: "#FF9838", texte: "Mains jointes devant le bas du ventre, deux doigts sous le nombril.", benefice: "Chakra sacré — orange", lignes: [
-    { t: 0, v: "Sixième centre, le sacré. Mains jointes devant le bas du ventre, deux doigts sous le nombril. Presse doucement." },
-    { t: 7, v: "Norme pour le chakra sacré." }
+  { pose: "relache", fixe: 15, couleur: null, texte: "On relâche. On bouge. On sourit. Puis on revient bien sur ses pieds.", benefice: "", vox: [
+    { t: 0.3, fichier: "31_relache_c" },
+    { t: 8.1, fichier: "42_place_coeur" }
   ] },
-  { pose: "relache", fixe: 15, couleur: null, texte: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds.", benefice: "", voix: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds." },
-  { pose: "passage_dos", fixe: 1.5, couleur: "#F0483F", texte: "La main passe derrière le dos.", benefice: "", lignes: [] },
-  { pose: "s7", fixe: 15, couleur: "#F0483F", texte: "Mains jointes derrière le dos, le plus bas possible. Si c'est inconfortable, fais-le devant.", benefice: "Chakra racine — rouge", lignes: [
-    { t: 0, v: "Dernier centre, la racine. Mains jointes derrière le dos, le plus bas possible. Presse doucement. Si c'est inconfortable, fais-le devant." },
-    { t: 7, v: "Norme pour le chakra racine." }
+  { pose: "s4", fixe: 15, couleur: "#3FCB7A", texte: "Mains jointes devant la poitrine, sans la toucher.", benefice: "Chakra du cœur — vert", vox: [
+    { t: 1.5, fichier: "40_norme_coeur" }
   ] },
-  { pose: "passage_dos", fixe: 1.5, couleur: "#F0483F", texte: "La main revient devant.", benefice: "", lignes: [] },
-  { pose: "relache", fixe: 15, couleur: null, texte: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds.", benefice: "", voix: "Relâche. Bouge. Souris. Puis reviens bien sur tes pieds." },
-  { pose: "repos", fixe: 45, couleur: null, texte: "Marche sur place, respire naturellement. Remarque comment tu te sens.", benefice: "Fin de la séance", lignes: [
-    { t: 0, v: "Marche sur place, respire naturellement." },
-    { t: 20, v: "Remarque comment tu te sens." }
-  ] }
+  { pose: "relache", fixe: 15, couleur: null, texte: "On relâche. On bouge. On sourit. Puis on revient bien sur ses pieds.", benefice: "", vox: [
+    { t: 0.3, fichier: "11_relache_a" },
+    { t: 4.6, fichier: "52_place_plexus" }
+  ] },
+  { pose: "s5", fixe: 15, couleur: "#F6D13A", texte: "Mains jointes entre le plexus et le nombril, un peu écartées du corps.", benefice: "Chakra du plexus solaire — jaune", vox: [
+    { t: 1.5, fichier: "50_norme_plexus" }
+  ] },
+  { pose: "relache", fixe: 15, couleur: null, texte: "On relâche. On bouge. On sourit. Puis on revient bien sur ses pieds.", benefice: "", vox: [
+    { t: 0.3, fichier: "21_relache_b" },
+    { t: 8.6, fichier: "62_place_sacre" }
+  ] },
+  { pose: "s6", fixe: 15, couleur: "#FF9838", texte: "Mains jointes devant le bas du ventre, deux doigts sous le nombril.", benefice: "Chakra sacré — orange", vox: [
+    { t: 1.5, fichier: "60_norme_sacre" }
+  ] },
+  { pose: "relache", fixe: 15, couleur: null, texte: "On relâche. On bouge. On sourit. Puis on revient bien sur ses pieds.", benefice: "", vox: [
+    { t: 0.3, fichier: "31_relache_c" },
+    { t: 10.4, fichier: "72_place_racine" }
+  ] },
+  { pose: "passage_dos", fixe: 1.5, couleur: "#F0483F", texte: "La main passe derrière le dos.", benefice: "", vox: [] },
+  { pose: "s7", fixe: 15, couleur: "#F0483F", texte: "Mains jointes derrière le dos, le plus bas possible. Si c'est inconfortable, le faire devant.", benefice: "Chakra racine — rouge", vox: [
+    { t: 1.5, fichier: "70_norme_racine" }
+  ] },
+  { pose: "passage_dos", fixe: 1.5, couleur: "#F0483F", texte: "La main revient devant.", benefice: "", vox: [] },
+  { pose: "relache", fixe: 15, couleur: null, texte: "On relâche. On bouge. On sourit. Puis on revient bien sur ses pieds.", benefice: "", vox: [
+    { t: 0.3, fichier: "71_relache_d" }
+  ] },
+  { pose: "relache", fixe: 45, couleur: null, texte: "On marche sur place, on respire naturellement. On remarque comment on se sent.", benefice: "Fin de la séance", vox: [] }
 ];
 let poseActuelle = "repos";
 function vaPoser(nom) {
@@ -407,6 +419,11 @@ function vaPoser(nom) {
   document.documentElement.style.setProperty("--orClair", etC.couleur || "#E8C547");
   geste(GESTES[nom] || "repos");
   [...$("barre").querySelectorAll("button[data-pose]")].forEach(b => b.classList.toggle("actif", b.dataset.pose === nom));
+}
+function versPose(nom) {
+  if (nom === "s7" && poseActuelle !== "passage_dos") { vaPoser("passage_dos"); setTimeout(() => vaPoser("s7"), 1200); }
+  else if (poseActuelle === "s7" && nom !== "passage_dos") { vaPoser("passage_dos"); setTimeout(() => vaPoser(nom), 1200); }
+  else vaPoser(nom);
 }
 function dureeEtape(et) {
   return $("dureeSel").value === "0" ? Math.min(5, et.fixe) : et.fixe;
@@ -471,6 +488,16 @@ function basculeMusique(etat) {
 }
 
 /* ---- minuterie et fin de séance : retour au calme, annoncé ---- */
+/* ---- voix : les enregistrements de Pierre (voix-ex0031/), aucune voix du navigateur pendant la séance ---- */
+let voxActuel = null;
+function joueVox(nom) {
+  coupeVox();
+  voxActuel = new Audio("./voix-ex0031/" + nom + ".mp3");
+  voxActuel.volume = 0.9;
+  voxActuel.play().catch(() => {});
+}
+function coupeVox() { if (voxActuel) { try { voxActuel.pause(); voxActuel.src = ""; } catch (e) {} voxActuel = null; } }
+
 const seance = { actif: false, idx: 0, tDebut: 0 };
 function mmss(s) { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
 function majSeance(nowMs) {
@@ -489,9 +516,7 @@ function majSeance(nowMs) {
     return;
   }
   if (!seance.dites) seance.dites = new Set();
-  if (et.lignes) et.lignes.forEach((l, i) => { if (!seance.dites.has(i) && ecoule >= l.t) { seance.dites.add(i); if (duree > 5) parle(l.v, false); } });
-  if (et.apres && duree > 5 && !seance.dites.has("apres") && ecoule >= et.apres.t) { seance.dites.add("apres"); parle(et.apres.v, false); }
-  if (!et.lignes && !seance.dites.has("voix")) { seance.dites.add("voix"); parleEtape(et); }
+  (et.vox || []).forEach((v, i) => { if (!seance.dites.has(i) && ecoule >= v.t) { seance.dites.add(i); if (duree > 5 && voixOn) joueVox(v.fichier); } });
   $("etapeTxt").textContent = SEANCE[seance.idx].texte;
   $("beneficeTxt").textContent = SEANCE[seance.idx].benefice || "";
   $("minuteur").textContent = mmss(duree - ecoule);
@@ -510,14 +535,14 @@ function arreteSeance(termine) {
   document.body.classList.remove("en-seance");
   relacheVeille();
   $("joue").textContent = "▶ Séance guidée";
-  if (voixOn && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  coupeVox();
   if (termine) {
     vaPoser("repos");
-    $("etapeTxt").textContent = "Séance terminée — retour au calme, laisse couler";
-    $("beneficeTxt").textContent = "Le Grand Courant Central circule : il descend devant, il remonte derrière";
+    $("etapeTxt").textContent = "Séance terminée — on respire, on remarque comment on se sent";
+    $("beneficeTxt").textContent = "Les sept centres sont traversés";
     $("minuteur").textContent = "00:00";
     $("fil").style.width = "100%";
-    parle("La séance est terminée. Relâche les mains, laisse faire, laisse couler.", true);
     const rb = document.querySelector('[data-pose="repos"]');
     if (rb) { [...$("barre").querySelectorAll("button")].forEach(x => x.classList.remove("actif")); rb.classList.add("actif"); }
   }
@@ -529,8 +554,7 @@ $("barre").addEventListener("click", (e) => {
   if (b.id === "joue") { seance.actif ? arreteSeance(false) : demarreSeance(); return; }
   if (b.id === "voixBtn") {
     voixOn = !voixOn; b.textContent = voixOn ? "🗣 Voix ✓" : "🗣 Voix";
-    if (!voixOn && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (err) {} }
-    else if (voixOn && !seance.actif) { parle("La voix fonctionne.", true); }
+    if (!voixOn) { if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (err) {} } coupeVox(); }
     return;
   }
   if (b.id === "musiqueBtn") { musiqueOn = !musiqueOn; basculeMusique(musiqueOn); b.textContent = musiqueOn ? "🔊 Musique ✓" : "🔊 Musique"; return; }
@@ -538,7 +562,7 @@ $("barre").addEventListener("click", (e) => {
   if (b.id === "vue") { const dos = camera.position.z < 0; camera.position.set(dos ? 0.25 : -0.25, 1.45, dos ? 2.9 : -2.9); return; }
   if (b.dataset.pose) {
     [...$("barre").querySelectorAll("button")].forEach(x => x.classList.remove("actif"));
-    b.classList.add("actif"); if (seance.actif) arreteSeance(false); vaPoser(b.dataset.pose);
+    b.classList.add("actif"); if (seance.actif) arreteSeance(false); versPose(b.dataset.pose);
     const et = SEANCE.find(s => s.pose === b.dataset.pose);
     if (et) { $("etapeTxt").textContent = et.texte; $("beneficeTxt").textContent = et.benefice || ""; $("minuteur").textContent = "—"; $("fil").style.width = "0%"; }
   }
@@ -550,6 +574,7 @@ function taille() {
   const r = zone.getBoundingClientRect();
   renderer.setSize(r.width, r.height);
   camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
 }
 window.addEventListener("resize", taille);
 new ResizeObserver(taille).observe(zone);
@@ -566,7 +591,19 @@ function boucle(nowMs) {
   const dt = horloge.getDelta();
   if (mixeur) mixeur.update(dt);
   controls.update();
-  if (autoCam) { const k = 1 - Math.exp(-dt * 1.6); camera.position.lerp(camPosC, k); controls.target.lerp(camCibC, k); }
+  if (autoCam) {
+    const k = 1 - Math.exp(-dt * 1.4);
+    const croise = (camera.position.z > 0.3 && camPosC.z < -0.3) || (camera.position.z < -0.3 && camPosC.z > 0.3);
+    if (croise) {
+      const a0 = Math.atan2(camera.position.z, camera.position.x), a1 = Math.atan2(camPosC.z, camPosC.x);
+      let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+      const r0 = Math.hypot(camera.position.x, camera.position.z), r1 = Math.hypot(camPosC.x, camPosC.z);
+      const a = a0 + da * k, r = Math.max(1.6, r0 + (r1 - r0) * k);
+      camera.position.x = Math.cos(a) * r; camera.position.z = Math.sin(a) * r;
+      camera.position.y += (camPosC.y - camera.position.y) * k;
+      controls.target.lerp(camCibC, k);
+    } else { camera.position.lerp(camPosC, k); controls.target.lerp(camCibC, k); }
+  }
   const t = nowMs / 1000;
   if (!mixeur && personnage) {
     const base = personnage.userData.solY0 || 0;
