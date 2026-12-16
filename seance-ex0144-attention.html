@@ -356,33 +356,26 @@ const CADRES = {
 const camPosC = new THREE.Vector3(0.25, 1.45, 2.9), camCibC = new THREE.Vector3(0, 0.95, 0);
 function cadre(nom) { const c = CADRES[nom] || CADRES.repos; camPosC.set(c.pos[0], c.pos[1], c.pos[2]); camCibC.set(c.cible[0], c.cible[1], c.cible[2]); }
 const SEANCE = [
-  { pose: "repos", fixe: 40, texte: "Prends un instant. Sens l'air à l'entrée des narines.", benefice: "", lignes: [
-    { t: 0, v: "Installe-toi assis, debout ou allongé, comme tu es le mieux. Laisse tes mains au repos." },
-    { t: 10, v: "Sens l'air qui entre par tes narines. Ne change rien à ta façon de respirer." },
-    { t: 20, v: "Et pendant que tu respires, remarque aussi où ton corps prend appui." },
+  { pose: "repos", fixe: 40, texte: "S'installer et prendre un instant.", benefice: "", lignes: [
+    { t: 0, v: "Installe-toi dans la position qui te convient : assis, debout ou allongé. Laisse tes mains au repos." },
+    { t: 10, v: "Sens simplement l'air qui entre par tes narines. Laisse ta respiration suivre son rythme." },
+    { t: 20, v: "Et pendant que tu respires, remarque aussi ce qui soutient ton corps." },
     { t: 30, v: "Prends un instant pour apprécier ce calme qui s'installe." }
   ] },
-  { pose: "s1", texte: "Droite : sommet du crâne. Gauche : entre les sourcils.", benefice: "",
-    voix: "Pose le bout des doigts de ta main droite au sommet du crâne, sans appuyer. Elle y reste jusqu'au début de l'étape six. Pose le bout des doigts de ta main gauche entre les sourcils.",
-    apres: { t: 8, v: "Tu peux sentir le contact de tes doigts et continuer à respirer comme avant." },
-    court: "Droite au sommet. Gauche entre les sourcils." },
-  { pose: "s2", texte: "Gauche : sur la pointe du nez, par en dessous.", benefice: "",
-    voix: "Garde la main droite en place. Par en dessous, pose le bout des doigts de ta main gauche sur la pointe de ton nez.",
-    court: "Gauche sur la pointe du nez, par en dessous." },
-  { pose: "s3", texte: "Gauche : milieu du sternum.", benefice: "",
-    voix: "Pose les doigts de ta main gauche au milieu de l'os plat qui descend au centre de ta poitrine. Ne bouge pas la main droite.",
-    court: "Gauche au milieu du sternum." },
-  { pose: "s4", texte: "Gauche : bas du sternum.", benefice: "",
-    voix: "Descends les doigts de ta main gauche le long du même os. Arrête-toi là où il se termine, juste au-dessus du creux du haut du ventre, sans appuyer.",
-    court: "Gauche au bas du sternum." },
-  { pose: "s5", texte: "Gauche : pubis, par-dessus les vêtements.", benefice: "",
-    voix: "Pose le bout des doigts de ta main gauche sur le pubis, par-dessus les vêtements.",
-    court: "Gauche sur le pubis." },
-  { pose: "s6", texte: "Gauche : reste au pubis. Droite : du sommet du crâne au coccyx.", benefice: "",
-    voix: "Garde la main gauche au pubis. Retire la main droite du sommet du crâne et pose le bout de ses doigts sur le coccyx.",
-    court: "Gauche au pubis. Droite au coccyx." },
-  { pose: "repos", fixe: 20, texte: "Retour au calme.", benefice: "",
-    voix: "Relâche les deux mains. Retrouve l'appui de ton corps. Tu peux rester là un instant, sans chercher à ressentir quoi que ce soit." }
+  { pose: "s1", texte: "Pose doucement le bout des doigts de ta main droite au sommet de ton crâne. Laisse cette main en place. Avec ta main gauche, viens poser le bout des doigts entre tes sourcils, sans appuyer. Maintenant que tes deux mains sont posées, prends un instant pour sentir leur contact, en laissant ton souffle suivre son rythme.", benefice: "",
+    voix: "Pose doucement le bout des doigts de ta main droite au sommet de ton crâne. Laisse cette main en place. Avec ta main gauche, viens poser le bout des doigts entre tes sourcils, sans appuyer. Maintenant que tes deux mains sont posées, prends un instant pour sentir leur contact, en laissant ton souffle suivre son rythme." },
+  { pose: "s2", texte: "Laisse ta main droite au sommet de ton crâne. Soulève les doigts de ta main gauche de l'espace entre tes sourcils. Amène-les sous ton nez, puis pose-les doucement sur la pointe du nez, en l'abordant par en dessous. Garde ce contact léger.", benefice: "",
+    voix: "Laisse ta main droite au sommet de ton crâne. Soulève les doigts de ta main gauche de l'espace entre tes sourcils. Amène-les sous ton nez, puis pose-les doucement sur la pointe du nez, en l'abordant par en dessous. Garde ce contact léger." },
+  { pose: "s3", texte: "Ta main droite reste au sommet du crâne. Avec ta main gauche, quitte la pointe du nez et descends jusqu'au centre de ta poitrine. Pose le bout de tes doigts au milieu du sternum, l'os plat qui descend entre les côtes. Laisse tes doigts se poser, sans appuyer.", benefice: "",
+    voix: "Ta main droite reste au sommet du crâne. Avec ta main gauche, quitte la pointe du nez et descends jusqu'au centre de ta poitrine. Pose le bout de tes doigts au milieu du sternum, l'os plat qui descend entre les côtes. Laisse tes doigts se poser, sans appuyer." },
+  { pose: "s4", texte: "Garde ta main droite au sommet du crâne. Descends les doigts de ta main gauche le long du même os. Pose-les tout en bas du sternum, là où l'os se termine, juste au-dessus du creux du haut du ventre. Reste sur le bord de l'os, sans appuyer dans le creux.", benefice: "",
+    voix: "Garde ta main droite au sommet du crâne. Descends les doigts de ta main gauche le long du même os. Pose-les tout en bas du sternum, là où l'os se termine, juste au-dessus du creux du haut du ventre. Reste sur le bord de l'os, sans appuyer dans le creux." },
+  { pose: "s5", texte: "Ta main droite reste encore au sommet de ton crâne. Déplace ta main gauche vers le bas du ventre. Pose le bout de tes doigts sur le pubis, à l'avant du bassin, par-dessus tes vêtements. Garde le toucher léger.", benefice: "",
+    voix: "Ta main droite reste encore au sommet de ton crâne. Déplace ta main gauche vers le bas du ventre. Pose le bout de tes doigts sur le pubis, à l'avant du bassin, par-dessus tes vêtements. Garde le toucher léger." },
+  { pose: "s6", texte: "Laisse ta main gauche exactement là où elle est, sur le pubis. Cette fois, c'est ta main droite qui bouge. Retire-la du sommet de ton crâne, ramène-la derrière toi et pose le bout de ses doigts sur le coccyx, tout en bas de la colonne. Laisse les deux mains en place, sans appuyer.", benefice: "",
+    voix: "Laisse ta main gauche exactement là où elle est, sur le pubis. Cette fois, c'est ta main droite qui bouge. Retire-la du sommet de ton crâne, ramène-la derrière toi et pose le bout de ses doigts sur le coccyx, tout en bas de la colonne. Laisse les deux mains en place, sans appuyer." },
+  { pose: "repos", fixe: 20, texte: "Retire doucement tes deux mains et laisse-les se reposer. Retrouve l'appui de ton corps. Prends quelques instants, sans rien chercher à changer.", benefice: "",
+    voix: "Retire doucement tes deux mains et laisse-les se reposer. Retrouve l'appui de ton corps. Prends quelques instants, sans rien chercher à changer." }
 ];
 let poseActuelle = "repos";
 function vaPoser(nom) {
@@ -415,10 +408,7 @@ function parle(txt, prioritaire) {
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
-function parleEtape(et) {
-  if (dureeEtape(et) <= 5) parle(et.court || et.texte, true);
-  else parle(et.voix, false);
-}
+function parleEtape(et) { if (dureeEtape(et) <= 5) return; parle(et.voix, false); }
 let veille = null;
 async function demandeVeille() { try { veille = await navigator.wakeLock.request("screen"); } catch (e) {} }
 function relacheVeille() { try { if (veille) { veille.release(); veille = null; } } catch (e) {} }
@@ -478,7 +468,7 @@ function majSeance(nowMs) {
     return;
   }
   if (!seance.dites) seance.dites = new Set();
-  if (et.lignes) et.lignes.forEach((l, i) => { if (!seance.dites.has(i) && ecoule >= l.t) { seance.dites.add(i); parle(l.v, false); } });
+  if (et.lignes) et.lignes.forEach((l, i) => { if (!seance.dites.has(i) && ecoule >= l.t) { seance.dites.add(i); if (duree > 5) parle(l.v, false); } });
   if (et.apres && duree > 5 && !seance.dites.has("apres") && ecoule >= et.apres.t) { seance.dites.add("apres"); parle(et.apres.v, false); }
   if (!et.lignes && !seance.dites.has("voix")) { seance.dites.add("voix"); parleEtape(et); }
   $("etapeTxt").textContent = SEANCE[seance.idx].texte;
