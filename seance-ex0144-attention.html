@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>EX0144 — Ouvrir l'attention (essai)</title>
+<style>
+:root{--nuit:#1E1B3A;--nuitSoft:#2A2650;--orClair:#E8C547;--subtil:#C9BEF0;--perle:#FCFAF6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--nuit);color:var(--perle);height:100%}
+body{font:14px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;min-height:100dvh;overflow:auto}
+h1{margin:10px 12px 0;font-size:16px;font-weight:700;letter-spacing:.02em}
+#sousTitre{margin:0 12px 4px;font-size:15px;color:var(--subtil)}
+#diag{display:none}
+#scene{flex:1;min-height:60vh;width:100%;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 25%,#2E2A58,#1E1B3A 75%);position:relative}
+#seance{margin:8px 12px;padding:10px 12px;border-radius:12px;background:var(--nuitSoft);border:1px solid rgba(90,75,176,.6);font-size:13px}
+#seance .etape{font-weight:700;color:var(--orClair)}
+#seance .benefice{font-size:15px;color:var(--subtil);margin-top:2px}
+#seance .minuteur{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px}
+#seance .fil{height:5px;border-radius:3px;background:#151228;margin-top:6px;overflow:hidden}
+#seance .fil span{display:block;height:100%;background:var(--orClair);width:0%}
+#barre{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 12px 8px}
+#barre button{flex:1;min-width:84px;padding:10px 6px;border-radius:12px;font-size:14px;font-weight:600;border:1px solid rgba(90,75,176,.6);background:var(--nuitSoft);color:var(--perle)}
+#barre button.actif{background:var(--orClair);color:var(--nuit);border-color:var(--orClair)}
+body.en-seance [data-pose],body.en-seance #genre,body.en-seance #vue,body.en-seance #reglages,body.en-seance #sousTitre,body.en-seance #diag,body.en-seance #pied,body.en-seance #lienCredits{display:none}
+#pied{display:none;margin:0 12px 10px;font-size:13px;color:var(--subtil);text-align:center}
+#pied.ouvert{display:block}
+#lienCredits{margin:0 12px 10px;text-align:center;font-size:14px}
+#lienCredits a{color:var(--subtil)}
+select{background:var(--nuitSoft);color:var(--perle);border:1px solid rgba(90,75,176,.6);border-radius:8px;padding:6px}
+.erreur{margin:8px 12px;padding:12px;border-radius:12px;background:#3a1f2b;border:1px solid #b0647a;font-size:13px}
+</style>
+</head>
+<body>
+<script>if(!sessionStorage.getItem("os-sas")&&!localStorage.getItem("os-sas"))location.replace("./index.html");</script>
+<h1>Objectif Sérénité · EX0144 — Grand Courant Central</h1>
+<p id="sousTitre">Cycle complet des 6 étapes — bout des doigts, habillé, sans pression · installation libre : assis, debout ou allongé · essai voix « Ouvrir l'attention »</p>
+<div id="diag">3D : initialisation…</div>
+<div id="scene"></div>
+<div id="seance">
+  <div class="etape" id="etapeTxt">Prêt — appuie sur « Séance guidée »</div>
+  <div class="benefice" id="beneficeTxt">Voix et musique activées — un clic pour les couper.</div>
+  <div class="minuteur" id="minuteur">00:00</div>
+  <div class="fil"><span id="fil"></span></div>
+</div>
+<div id="barre">
+  <button data-pose="repos" class="actif">Repos</button>
+  <button data-pose="s1">1</button>
+  <button data-pose="s2">2</button>
+  <button data-pose="s3">3</button>
+  <button data-pose="s4">4</button>
+  <button data-pose="s5">5</button>
+  <button data-pose="s6">6</button>
+  <button id="genre">Variante : Femme</button>
+  <button id="vue">Vue dos</button>
+  <button id="joue">▶ Séance guidée</button>
+  <button id="voixBtn">🗣 Voix ✓</button>
+  <button id="musiqueBtn">🔊 Musique</button>
+</div>
+<div id="reglages" style="margin:0 12px 6px;font-size:12px;color:var(--subtil)">
+  <label>Durée de maintien : <select id="dureeSel">
+    <option value="0">Test rapide (5 s)</option>
+    <option value="1">1 min</option>
+    <option value="2" selected>2 min</option>
+    <option value="3">3 min</option>
+    <option value="4">4 min</option>
+    <option value="5">5 min</option>
+  </select></label>
+</div>
+<div id="lienCredits"><a href="#" id="creditsLien">Crédits et licences</a></div>
+<div id="pied">Personnages : Claude, 16/12/2026 (corps MakeHuman CC0, paquet ara3d-data ; squelette, gestes et respiration faits pour le projet). Musique : Meditation Impromptu 01 (Drive, à partager « toute personne avec le lien »). Cartographie : carte-corps v1.0 (CC BY-SA, Acu361). Voix navigateur provisoire, en attendant la voix enregistrée de Pierre. Site de test — accès testeurs uniquement.</div>
+<audio id="musiqueA" preload="none" src="https://drive.usercontent.google.com/download?id=1siPkyyRP0eg6-I1YDwyknYBySPXydAR3&export=download"></audio>
+<audio id="musiqueB" preload="none" src="https://drive.usercontent.google.com/download?id=1siPkyyRP0eg6-I1YDwyknYBySPXydAR3&export=download"></audio>
+
+<script>
+window.addEventListener("load", function () {
+  setTimeout(function () {
+    if (!window.__v3Pret) {
+      var d = document.createElement("div");
+      d.className = "erreur";
+      d.innerHTML = "<b>Le personnage 3D n'a pas pu se charger.</b> Vérifie la connexion internet ou ouvre le fichier dans un autre navigateur.";
+      var scene = document.getElementById("scene");
+      scene.parentNode.insertBefore(d, scene.nextSibling);
+    }
+  }, 9000);
+});
+</script>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const $ = (s) => document.getElementById(s);
+const zone = $("scene");
+const diag = (t) => { $("diag").textContent = "3D : " + t; };
+
+/* ---- CARTOGRAPHIE VALIDÉE (carte-corps/endroits.json v1.0, CC BY-SA 4.0, Acu361) — hauteur de référence 1704 mm.
+   Sur les personnages de Claude, les marqueurs sont attachés aux REPÈRES du GLB : aucun lancer de rayon. ---- */
+const CARTO = {
+  crane_sommet:   [0, 1704.0, 0],
+  front_sourcils: [0, 1611.9, 92.7],
+  bout_nez:       [0, 1557.6, 116.6],
+  sternum_milieu:[0, 1281.7, 113.1],
+  sternum_fin:   [0, 1242.3, 115.4],
+  pubis:          [0, 852.3, 78.9],
+  coccyx:         [0, 808.7, -116.7]
+};
+const HAUTEUR_REF = 1.704;
+
+/* ---- scène ---- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+zone.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x232045);
+scene.fog = new THREE.Fog(0x232045, 5, 14);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.06).texture;
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
+camera.position.set(0.25, 1.45, 2.9);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.95, 0);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 1.5; controls.maxDistance = 6;
+let autoCam = true;
+controls.addEventListener("start", () => { autoCam = false; });
+const key = new THREE.DirectionalLight(0xFFF2D8, 1.6);
+key.position.set(2.5, 4.5, 3); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6;
+key.shadow.camera.left = -2; key.shadow.camera.right = 2;
+key.shadow.camera.top = 2.5; key.shadow.camera.bottom = -0.5;
+scene.add(key);
+const contre = new THREE.DirectionalLight(0x9DB4FF, 0.7);
+contre.position.set(-2, 2, -2.5); scene.add(contre);
+const sol = new THREE.Mesh(new THREE.CircleGeometry(5, 48), new THREE.MeshStandardMaterial({ color: 0x2B2755, roughness: 0.95 }));
+sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+const haloSol = new THREE.Mesh(new THREE.CircleGeometry(1.6, 40), new THREE.MeshBasicMaterial({ color: 0x5A4BB0, transparent: true, opacity: 0.18 }));
+haloSol.rotation.x = -Math.PI / 2; haloSol.position.y = 0.002; scene.add(haloSol);
+diag("scène prête — chargement du personnage…");
+
+/* ---- personnages : GLB de Claude en premier (local, puis via le dépôt), miroirs distants en secours, mannequin en dernier recours ---- */
+const FICHIER = { F: "personnage-femme.glb", M: "personnage-homme.glb" };
+const REPO = "https://cdn.jsdelivr.net/gh/PierreObj/serenite-test@main/";
+const BRUT = "https://raw.githubusercontent.com/PierreObj/serenite-test/main/";
+const RIGS = {
+  F: [
+    FICHIER.F,
+    BRUT + FICHIER.F,
+    REPO + FICHIER.F,
+    "https://huggingface.co/datasets/codepawl/quaternius-glb/resolve/main/objects/animatedwomen__Female_Casual/animatedwomen__Female_Casual.glb",
+    "https://cdn.jsdelivr.net/gh/programasweights/avatar@main/public/assets/character.glb"
+  ],
+  M: [
+    FICHIER.M,
+    BRUT + FICHIER.M,
+    REPO + FICHIER.M,
+    "https://huggingface.co/datasets/codepawl/quaternius-glb/resolve/main/objects/animatedman__ClothedMan/animatedman__ClothedMan.glb",
+    "https://cdn.jsdelivr.net/gh/programasweights/avatar@main/public/assets/character.glb"
+  ]
+};
+let genre = "F", personnage = null, mixeur = null, hauteur = 1.7;
+
+function tailleModele(obj) {
+  const b = new THREE.Box3().setFromObject(obj);
+  hauteur = Math.max(0.5, b.max.y - b.min.y);
+  obj.position.y = -b.min.y;
+  obj.userData.solY0 = obj.position.y;
+}
+function largeurModele(obj) {
+  const b = new THREE.Box3().setFromObject(obj);
+  return (b.max.x - b.min.x) / hauteur;
+}
+function abaisseBras(obj) {
+  try {
+    const v = new THREE.Vector3();
+    obj.traverse(o => {
+      if (!o.isBone) return;
+      const n = (o.name || "").toLowerCase();
+      if (!/arm|shoulder/.test(n)) return;
+      o.getWorldPosition(v);
+      if (v.y - obj.position.y < 0.62 * hauteur) return;
+      o.rotation.z = (v.x > 0 ? 1 : -1) * 1.15;
+    });
+  } catch (e) {}
+}
+/* Dernier recours seulement : personnage propre par code (si tous les fichiers échouent) */
+function personnageSecours() {
+  const g = new THREE.Group();
+  const peau = new THREE.MeshStandardMaterial({ color: 0xF5E9DC, roughness: 0.75 });
+  const habit = new THREE.MeshStandardMaterial({ color: genre === "F" ? 0x7B6FBF : 0x4E5A8F, roughness: 0.85 });
+  const tete = new THREE.Mesh(new THREE.SphereGeometry(0.105, 32, 32), peau); tete.position.y = 1.599; tete.castShadow = true; g.add(tete);
+  const nez = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 12), peau); nez.position.set(0, 1.578, 0.102); g.add(nez);
+  const cou = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.08, 16), peau); cou.position.y = 1.51; g.add(cou);
+  const poitrine = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.24, 8, 24), habit); poitrine.position.y = 1.33; poitrine.castShadow = true; g.add(poitrine);
+  const abdomen = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.12, 8, 24), habit); abdomen.position.y = 1.08; g.add(abdomen);
+  const bassin = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.12, 8, 24), habit); bassin.position.y = 0.9; bassin.castShadow = true; g.add(bassin);
+  [-0.078, 0.078].forEach(x => {
+    const cuisse = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.3, 8, 16), habit); cuisse.position.set(x, 0.62, 0); cuisse.castShadow = true; g.add(cuisse);
+    const mollet = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.3, 8, 16), habit); mollet.position.set(x, 0.28, -0.01); mollet.castShadow = true; g.add(mollet);
+    const pied = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.17), peau); pied.position.set(x, 0.025, 0.05); pied.castShadow = true; g.add(pied);
+  });
+  const brasPivots = {};
+  [-1, 1].forEach(s => {
+    const piv = new THREE.Group();
+    piv.position.set(s * 0.185, 1.42, 0.01);
+    piv.rotation.z = s * 0.14;
+    const epaule = new THREE.Mesh(new THREE.SphereGeometry(0.05, 18, 18), habit); piv.add(epaule);
+    const bras = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.28, 8, 18), habit);
+    bras.position.y = -0.17; bras.castShadow = true; piv.add(bras);
+    const main = new THREE.Mesh(new THREE.SphereGeometry(0.036, 18, 18), peau);
+    main.position.y = -0.335; piv.add(main);
+    g.add(piv); brasPivots[s] = piv;
+  });
+  g.userData.brasPivots = brasPivots;
+  return g;
+}
+function remplaceParSecours(message) {
+  if (personnage) scene.remove(personnage);
+  personnage = personnageSecours();
+  scene.add(personnage);
+  tailleModele(personnage);
+  mixeur = null;
+  appliqueMarqueurs();
+  vaPoser(poseActuelle);
+  diag(message);
+}
+/* gestes des personnages de Claude : clips prêts, passage en fondu (procédure de PERSONNAGE.md, aucun calcul de bras) */
+function geste(nom, duree) {
+  if (!personnage || !personnage.userData.gestes) return;
+  const b = personnage.userData.gestes[nom];
+  if (!b || b === personnage.userData.actuel) return;
+  b.reset().setEffectiveWeight(1).play();
+  if (personnage.userData.actuel) {
+    b.time = personnage.userData.actuel.time;
+    personnage.userData.actuel.crossFadeTo(b, duree || 2.5, false);
+  }
+  personnage.userData.actuel = b;
+}
+function essaieRig(liste, i) {
+  if (personnage) {
+    Object.values(marqueurs).forEach(m => scene.add(m));
+    scene.remove(personnage); personnage = null; mixeur = null;
+  }
+  diag("chargement du personnage (miroir " + (i + 1) + "/" + liste.length + ")…");
+  new GLTFLoader().load(liste[i], (gltf) => {
+    personnage = gltf.scene;
+    personnage.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = true; } });
+    tailleModele(personnage); scene.add(personnage);
+    if (gltf.animations && gltf.animations.length) {
+      mixeur = new THREE.AnimationMixer(personnage);
+      personnage.userData.gestes = Object.fromEntries(gltf.animations.map(a => [a.name, mixeur.clipAction(a)]));
+      const premier = personnage.userData.gestes["repos"] || mixeur.clipAction(gltf.animations[0]);
+      premier.reset().setEffectiveWeight(1).play();
+      personnage.userData.actuel = premier;
+      const attaches = attacheMarqueursReperes();
+      if (attaches === 7) {
+        diag("personnage de Claude chargé — gestes prêts, marqueurs sur repères osseux" + (liste[i].indexOf("http") === 0 ? " (dépôt)" : " (fichier local)"));
+      } else {
+        appliqueMarqueurs();
+        diag("personnage chargé (miroir " + (i + 1) + ") — animation active, marqueurs sur surface");
+      }
+      vaPoser(poseActuelle);
+      return;
+    }
+    abaisseBras(personnage);
+    if (largeurModele(personnage) > 0.55) {
+      remplaceParSecours("modèle distant figé en croix — personnage propre affiché");
+      return;
+    }
+    appliqueMarqueurs();
+    vaPoser(poseActuelle);
+    diag("personnage chargé — miroir " + (i + 1) + " OK (respiration visible)");
+  }, undefined, () => {
+    if (i + 1 < liste.length) { essaieRig(liste, i + 1); return; }
+    remplaceParSecours("personnages de Claude introuvables (local, dépôt, miroirs) — personnage de secours affiché : voir avec Mistral");
+  });
+}
+
+/* ---- marqueurs : repères osseux du GLB de Claude en priorité ; lancer de rayon seulement pour les corps sans repères ---- */
+const marqueurs = {};
+const geoM = new THREE.SphereGeometry(0.026, 20, 20);
+function creeMarqueur(nom) {
+  const m = new THREE.Mesh(geoM, new THREE.MeshBasicMaterial({ color: 0xF2D24B, transparent: true, opacity: 0.75 }));
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 20), new THREE.MeshBasicMaterial({ color: 0xE8C547, transparent: true, opacity: 0.12 }));
+  const anneau = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.006, 8, 32), new THREE.MeshBasicMaterial({ color: 0xE8C547, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+  m.add(halo); m.add(anneau);
+  m.userData = { halo, anneau, actif: false };
+  scene.add(m); marqueurs[nom] = m;
+}
+["crane_sommet","front_sourcils","bout_nez","sternum_milieu","sternum_fin","pubis","coccyx"].forEach(creeMarqueur);
+["crane_sommet","front_sourcils","bout_nez"].forEach(n => marqueurs[n].scale.setScalar(0.62));
+function attacheMarqueursReperes() {
+  let n = 0;
+  Object.keys(marqueurs).forEach(nom => {
+    const repere = personnage.getObjectByName(nom);
+    if (!repere) return;
+    repere.add(marqueurs[nom]);
+    marqueurs[nom].position.set(0, 0, 0);
+    n++;
+  });
+  return n;
+}
+const ray = new THREE.Raycaster();
+function appliqueMarqueurs() {
+  if (!personnage) return;
+  const k = hauteur / HAUTEUR_REF;
+  Object.entries(marqueurs).forEach(([nom, m]) => {
+    if (m.parent !== personnage && m.parent !== scene) personnage.add(m);
+    if (m.parent === personnage || (m.parent && m.parent.name === nom)) {
+      if (m.parent === personnage) {
+        const c = CARTO[nom];
+        const p = new THREE.Vector3(c[0] / 1000 * k, c[1] / 1000 * k, c[2] / 1000 * k);
+        const dir = nom === "crane_sommet" ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, c[2] >= 0 ? 1 : -1);
+        const origine = p.clone().addScaledVector(dir, 0.45);
+        ray.set(origine, dir.clone().negate());
+        const hits = ray.intersectObject(personnage, true);
+        const pos = hits.length ? hits[0].point.addScaledVector(dir, 0.012) : p.clone().addScaledVector(dir, 0.012);
+        m.position.copy(personnage.worldToLocal(pos.clone()));
+      }
+      return;
+    }
+  });
+}
+essaieRig(RIGS[genre], 0);
+
+/* ---- séance : étapes → clips de gestes ; marqueurs actifs à chaque étape ---- */
+const POSES = {
+  repos: [], s1: ["crane_sommet", "front_sourcils"], s2: ["crane_sommet", "bout_nez"],
+  s3: ["crane_sommet", "sternum_milieu"], s4: ["crane_sommet", "sternum_fin"],
+  s5: ["crane_sommet", "pubis"], s6: ["coccyx", "pubis"]
+};
+const GESTES = { repos: "repos", s1: "etape_1", s2: "etape_2", s3: "etape_3", s4: "etape_4", s5: "etape_5", s6: "etape_6" };
+const CADRES = {
+  repos: { pos: [0.25, 1.45, 2.9], cible: [0, 0.95, 0] },
+  s1: { pos: [0.55, 1.55, 1.05], cible: [0, 1.5, 0] },
+  s2: { pos: [0.55, 1.55, 1.05], cible: [0, 1.5, 0] },
+  s3: { pos: [0.4, 1.4, 1.5], cible: [0, 1.32, 0] },
+  s4: { pos: [0.4, 1.38, 1.4], cible: [0, 1.25, 0] },
+  s5: { pos: [0.35, 1.25, 2.1], cible: [0, 1.15, 0] },
+  s6: { pos: [0.15, 1.2, -2.1], cible: [0, 1.1, 0] }
+};
+const camPosC = new THREE.Vector3(0.25, 1.45, 2.9), camCibC = new THREE.Vector3(0, 0.95, 0);
+function cadre(nom) { const c = CADRES[nom] || CADRES.repos; camPosC.set(c.pos[0], c.pos[1], c.pos[2]); camCibC.set(c.cible[0], c.cible[1], c.cible[2]); }
+const SEANCE = [
+  { pose: "repos", fixe: 40, texte: "Prends un instant. Sens l'air à l'entrée des narines.", benefice: "", lignes: [
+    { t: 0, v: "Installe-toi assis, debout ou allongé, comme tu es le mieux. Laisse tes mains au repos." },
+    { t: 10, v: "Sens l'air qui entre par tes narines. Ne change rien à ta façon de respirer." },
+    { t: 20, v: "Et pendant que tu respires, remarque aussi où ton corps prend appui." },
+    { t: 30, v: "Prends un instant pour apprécier ce calme qui s'installe." }
+  ] },
+  { pose: "s1", texte: "Droite : sommet du crâne. Gauche : entre les sourcils.", benefice: "",
+    voix: "Pose le bout des doigts de ta main droite au sommet du crâne, sans appuyer. Elle y reste jusqu'au début de l'étape six. Pose le bout des doigts de ta main gauche entre les sourcils.",
+    apres: { t: 8, v: "Tu peux sentir le contact de tes doigts et continuer à respirer comme avant." },
+    court: "Droite au sommet. Gauche entre les sourcils." },
+  { pose: "s2", texte: "Gauche : sur la pointe du nez, par en dessous.", benefice: "",
+    voix: "Garde la main droite en place. Par en dessous, pose le bout des doigts de ta main gauche sur la pointe de ton nez.",
+    court: "Gauche sur la pointe du nez, par en dessous." },
+  { pose: "s3", texte: "Gauche : milieu du sternum.", benefice: "",
+    voix: "Pose les doigts de ta main gauche au milieu de l'os plat qui descend au centre de ta poitrine. Ne bouge pas la main droite.",
+    court: "Gauche au milieu du sternum." },
+  { pose: "s4", texte: "Gauche : bas du sternum.", benefice: "",
+    voix: "Descends les doigts de ta main gauche le long du même os. Arrête-toi là où il se termine, juste au-dessus du creux du haut du ventre, sans appuyer.",
+    court: "Gauche au bas du sternum." },
+  { pose: "s5", texte: "Gauche : pubis, par-dessus les vêtements.", benefice: "",
+    voix: "Pose le bout des doigts de ta main gauche sur le pubis, par-dessus les vêtements.",
+    court: "Gauche sur le pubis." },
+  { pose: "s6", texte: "Gauche : reste au pubis. Droite : du sommet du crâne au coccyx.", benefice: "",
+    voix: "Garde la main gauche au pubis. Retire la main droite du sommet du crâne et pose le bout de ses doigts sur le coccyx.",
+    court: "Gauche au pubis. Droite au coccyx." },
+  { pose: "repos", fixe: 20, texte: "Retour au calme.", benefice: "",
+    voix: "Relâche les deux mains. Retrouve l'appui de ton corps. Tu peux rester là un instant, sans chercher à ressentir quoi que ce soit." }
+];
+let poseActuelle = "repos";
+function vaPoser(nom) {
+  poseActuelle = nom;
+  autoCam = true;
+  cadre(nom);
+  geste(GESTES[nom] || "repos");
+  [...$("barre").querySelectorAll("button[data-pose]")].forEach(b => b.classList.toggle("actif", b.dataset.pose === nom));
+}
+function dureeEtape(et) {
+  if (et.fixe) return et.fixe;
+  const v = $("dureeSel").value;
+  return +v === 0 ? 5 : Math.max(5, +v * 60);
+}
+
+/* ---- voix (navigateur, provisoire ; production : voix enregistrée de Pierre) ---- */
+let voixOn = true, voixChoisie = null;
+function choisitVoix() {
+  const vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  voixChoisie = vs.find(v => /fr[-_]/i.test(v.lang) && /google|amelie|thomas|audrey|marie/i.test(v.name)) || vs.find(v => /fr[-_]/i.test(v.lang)) || vs[0] || null;
+}
+if (window.speechSynthesis) { choisitVoix(); window.speechSynthesis.addEventListener("voiceschanged", choisitVoix); }
+function parle(txt, prioritaire) {
+  if (!voixOn || !window.speechSynthesis || !txt) return;
+  try {
+    if (prioritaire) window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    if (voixChoisie) u.voice = voixChoisie;
+    u.lang = "fr-FR"; u.rate = 0.8; u.pitch = 0.95;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function parleEtape(et) {
+  if (dureeEtape(et) <= 5) parle(et.court || et.texte, true);
+  else parle(et.voix, false);
+}
+let veille = null;
+async function demandeVeille() { try { veille = await navigator.wakeLock.request("screen"); } catch (e) {} }
+function relacheVeille() { try { if (veille) { veille.release(); veille = null; } } catch (e) {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && seance.actif) demandeVeille(); });
+
+/* ---- musique : pièce entière, boucle fluide par fondu enchaîné ; adresse de repli ---- */
+let musiqueOn = false, pisteActive = "A", tentativeMusique = 0;
+const A = $("musiqueA"), B = $("musiqueB");
+const FONDU = 6;
+const URL_A = "https://drive.usercontent.google.com/download?id=1siPkyyRP0eg6-I1YDwyknYBySPXydAR3&export=download";
+const URL_B = "https://drive.google.com/uc?export=download&id=1siPkyyRP0eg6-I1YDwyknYBySPXydAR3";
+function baisse(p, v) { try { p.volume = Math.max(0, Math.min(1, v)); } catch (e) {} }
+function boucleMusique() {
+  const p = pisteActive === "A" ? A : B;
+  if (p.duration && isFinite(p.duration) && p.currentTime >= p.duration - FONDU) {
+    const q = p === A ? B : A;
+    try { q.currentTime = 0; } catch (e) {}
+    const pr = q.play(); if (pr && pr.catch) pr.catch(() => {});
+    baisse(q, 0);
+    const t0 = performance.now();
+    const fondu = () => {
+      const k = Math.min(1, (performance.now() - t0) / (FONDU * 1000));
+      baisse(p, 0.35 * (1 - k)); baisse(q, 0.35 * k);
+      if (k < 1) requestAnimationFrame(fondu); else { p.pause(); pisteActive = (p === A ? "B" : "A"); }
+    };
+    fondu();
+  }
+}
+A.addEventListener("timeupdate", boucleMusique);
+B.addEventListener("timeupdate", () => { pisteActive = "B"; boucleMusique(); });
+[A, B].forEach(p => p.addEventListener("error", () => {
+  tentativeMusique++;
+  if (tentativeMusique === 1) { A.src = URL_B; B.src = URL_B; if (musiqueOn) basculeMusique(true); return; }
+  if (musiqueOn) diag("musique inaccessible : partage le fichier Drive « toute personne avec le lien », puis rouvre le fichier");
+}));
+function basculeMusique(etat) {
+  if (etat) { const p = pisteActive === "A" ? A : B; baisse(p, 0); const pr = p.play(); if (pr && pr.catch) pr.catch(() => {}); baisse(p, 0.35); }
+  else { A.pause(); B.pause(); try { A.currentTime = 0; } catch (e) {} pisteActive = "A"; }
+}
+
+/* ---- minuterie et fin de séance : retour au calme, annoncé ---- */
+const seance = { actif: false, idx: 0, tDebut: 0 };
+function mmss(s) { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function majSeance(nowMs) {
+  if (!seance.actif) return;
+  const ecoule = (nowMs - seance.tDebut) / 1000;
+  const et = SEANCE[seance.idx];
+  const duree = dureeEtape(et);
+  if (ecoule >= duree) {
+    seance.idx++;
+    if (seance.idx >= SEANCE.length) { arreteSeance(true); return; }
+    seance.tDebut = nowMs;
+    seance.dites = new Set();
+    vaPoser(SEANCE[seance.idx].pose);
+    $("etapeTxt").textContent = SEANCE[seance.idx].texte;
+    $("beneficeTxt").textContent = SEANCE[seance.idx].benefice || "";
+    return;
+  }
+  if (!seance.dites) seance.dites = new Set();
+  if (et.lignes) et.lignes.forEach((l, i) => { if (!seance.dites.has(i) && ecoule >= l.t) { seance.dites.add(i); parle(l.v, false); } });
+  if (et.apres && duree > 5 && !seance.dites.has("apres") && ecoule >= et.apres.t) { seance.dites.add("apres"); parle(et.apres.v, false); }
+  if (!et.lignes && !seance.dites.has("voix")) { seance.dites.add("voix"); parleEtape(et); }
+  $("etapeTxt").textContent = SEANCE[seance.idx].texte;
+  $("beneficeTxt").textContent = SEANCE[seance.idx].benefice || "";
+  $("minuteur").textContent = mmss(duree - ecoule);
+  $("fil").style.width = (100 * ecoule / duree) + "%";
+}
+function demarreSeance() {
+  seance.actif = true; seance.idx = 0; seance.tDebut = performance.now();
+  document.body.classList.add("en-seance");
+  demandeVeille();
+  $("joue").textContent = "⏸ Arrêter";
+  seance.dites = new Set();
+  vaPoser(SEANCE[0].pose);
+}
+function arreteSeance(termine) {
+  seance.actif = false;
+  document.body.classList.remove("en-seance");
+  relacheVeille();
+  $("joue").textContent = "▶ Séance guidée";
+  if (voixOn && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  if (termine) {
+    vaPoser("repos");
+    $("etapeTxt").textContent = "Séance terminée — retour au calme, laisse couler";
+    $("beneficeTxt").textContent = "Le Grand Courant Central circule : il descend devant, il remonte derrière";
+    $("minuteur").textContent = "00:00";
+    $("fil").style.width = "100%";
+    parle("La séance est terminée. Relâche les mains, laisse faire, laisse couler.", true);
+    const rb = document.querySelector('[data-pose="repos"]');
+    if (rb) { [...$("barre").querySelectorAll("button")].forEach(x => x.classList.remove("actif")); rb.classList.add("actif"); }
+  }
+}
+
+/* ---- interactions ---- */
+$("barre").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "joue") { seance.actif ? arreteSeance(false) : demarreSeance(); return; }
+  if (b.id === "voixBtn") {
+    voixOn = !voixOn; b.textContent = voixOn ? "🗣 Voix ✓" : "🗣 Voix";
+    if (!voixOn && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (err) {} }
+    else if (voixOn && !seance.actif) { parle("La voix fonctionne.", true); }
+    return;
+  }
+  if (b.id === "musiqueBtn") { musiqueOn = !musiqueOn; basculeMusique(musiqueOn); b.textContent = musiqueOn ? "🔊 Musique ✓" : "🔊 Musique"; return; }
+  if (b.id === "genre") { genre = genre === "F" ? "M" : "F"; b.textContent = genre === "F" ? "Variante : Femme" : "Variante : Homme"; essaieRig(RIGS[genre], 0); vaPoser(poseActuelle); return; }
+  if (b.id === "vue") { const dos = camera.position.z < 0; camera.position.set(dos ? 0.25 : -0.25, 1.45, dos ? 2.9 : -2.9); return; }
+  if (b.dataset.pose) {
+    [...$("barre").querySelectorAll("button")].forEach(x => x.classList.remove("actif"));
+    b.classList.add("actif"); if (seance.actif) arreteSeance(false); vaPoser(b.dataset.pose);
+    const et = SEANCE.find(s => s.pose === b.dataset.pose);
+    if (et) { $("etapeTxt").textContent = et.texte; $("beneficeTxt").textContent = et.benefice || ""; $("minuteur").textContent = "—"; $("fil").style.width = "0%"; }
+  }
+});
+$("creditsLien").addEventListener("click", (e) => { e.preventDefault(); $("pied").classList.toggle("ouvert"); });
+
+/* ---- boucle : mixeur des clips, marqueurs attachés, allumage à l'étape active ---- */
+function taille() {
+  const r = zone.getBoundingClientRect();
+  renderer.setSize(r.width, r.height);
+  camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", taille);
+new ResizeObserver(taille).observe(zone);
+taille();
+const horloge = new THREE.Clock();
+const V_BAS = new THREE.Vector3(0, -1, 0);
+const E_REPOS = {};
+[-1, 1].forEach(s => { E_REPOS[s] = new THREE.Euler(0, 0, s * 0.14); });
+const qCible = new THREE.Quaternion();
+const qRepos = new THREE.Quaternion();
+let premierRendu = false;
+function boucle(nowMs) {
+  requestAnimationFrame(boucle);
+  const dt = horloge.getDelta();
+  if (mixeur) mixeur.update(dt);
+  controls.update();
+  if (autoCam) { const k = 1 - Math.exp(-dt * 1.6); camera.position.lerp(camPosC, k); controls.target.lerp(camCibC, k); }
+  const t = nowMs / 1000;
+  if (!mixeur && personnage) {
+    const base = personnage.userData.solY0 || 0;
+    personnage.position.y = base + 0.012 * (0.5 + 0.5 * Math.sin(t * 1.1));
+    personnage.rotation.y = 0.06 * Math.sin(t * 0.45);
+    personnage.scale.y = 1 + 0.006 * Math.sin(t * 1.1);
+  }
+  /* dernier recours seulement : bras guidés du mannequin de code */
+  if (!mixeur && personnage && personnage.userData.brasPivots) {
+    const cibles = CIBLES_BRAS[poseActuelle];
+    [-1, 1].forEach(s => {
+      const piv = personnage.userData.brasPivots[s];
+      if (cibles && marqueurs[cibles[s]]) {
+        const dir = marqueurs[cibles[s]].getWorldPosition(new THREE.Vector3()).sub(piv.getWorldPosition(new THREE.Vector3())).normalize();
+        qCible.setFromUnitVectors(V_BAS, personnage.worldToLocal(dir.clone()).normalize());
+      } else {
+        qCible.copy(qRepos.setFromEuler(E_REPOS[s]));
+      }
+      piv.quaternion.slerp(qCible, 0.05);
+    });
+  }
+  const posesEtape = POSES[poseActuelle] || [];
+  Object.entries(marqueurs).forEach(([nomM, m]) => {
+    const actif = posesEtape.includes(nomM);
+    m.visible = actif;
+    m.userData.actif = actif;
+    m.material.opacity = actif ? 1.0 : 0.75;
+    m.userData.halo.material.opacity = actif ? 0.3 : 0.12;
+    m.userData.anneau.material.opacity = actif ? 0.7 : 0.35;
+    m.userData.anneau.lookAt(camera.position);
+    if (actif) m.userData.halo.scale.setScalar(1 + 0.3 * Math.sin(t * 2.4));
+  });
+  if (seance.actif) { try { majSeance(nowMs); } catch (e) {} }
+  renderer.render(scene, camera);
+  if (!premierRendu) { premierRendu = true; window.__v3Pret = true; }
+}
+/* cibles de bras du mannequin de dernier recours (utilisé seulement si tous les fichiers GLB échouent) */
+const CIBLES_BRAS = {
+  repos: null,
+  s1: { "-1": "crane_sommet", "1": "front_sourcils" },
+  s2: { "-1": "crane_sommet", "1": "bout_nez" },
+  s3: { "-1": "crane_sommet", "1": "sternum_milieu" },
+  s4: { "-1": "crane_sommet", "1": "sternum_fin" },
+  s5: { "-1": "crane_sommet", "1": "pubis" },
+  s6: { "-1": "coccyx", "1": "pubis" }
+};
+vaPoser("repos");
+requestAnimationFrame(boucle);
+</script>
+</body>
+</html>
