@@ -27,7 +27,7 @@ button{margin-top:12px;width:100%;padding:12px;border-radius:10px;border:none;ba
   <div id="alerte"></div>
 </div>
 <script>
-const EMPREINTE = "f0f9dc288209c777da86782f1f9f70db07c651aa0673737c43667b87b9d23177";
+const EMPREINTE = "d891ef047b97b44857b747b2b5cf09546341dace39e40a0fd9dc4d2e1fa9ece5";
 async function ouvre() {
   const v = document.getElementById("cle").value;
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
