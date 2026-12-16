@@ -9,21 +9,25 @@
 :root{--nuit:#1E1B3A;--nuitSoft:#2A2650;--orClair:#E8C547;--subtil:#C9BEF0;--perle:#FCFAF6}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--nuit);color:var(--perle);height:100%}
-body{font:14px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+body{font:14px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;min-height:100dvh;overflow:auto}
 h1{margin:10px 12px 0;font-size:16px;font-weight:700;letter-spacing:.02em}
-#sousTitre{margin:0 12px 4px;font-size:12px;color:var(--subtil)}
-#diag{margin:0 12px 6px;font-size:11.5px;color:var(--subtil);font-variant-numeric:tabular-nums}
-#scene{flex:1;min-height:120px;width:100%;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 25%,#2E2A58,#1E1B3A 75%);position:relative}
+#sousTitre{margin:0 12px 4px;font-size:15px;color:var(--subtil)}
+#diag{display:none}
+#scene{flex:1;min-height:60vh;width:100%;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 25%,#2E2A58,#1E1B3A 75%);position:relative}
 #seance{margin:8px 12px;padding:10px 12px;border-radius:12px;background:var(--nuitSoft);border:1px solid rgba(90,75,176,.6);font-size:13px}
 #seance .etape{font-weight:700;color:var(--orClair)}
-#seance .benefice{font-size:11.5px;color:var(--subtil);margin-top:2px}
+#seance .benefice{font-size:15px;color:var(--subtil);margin-top:2px}
 #seance .minuteur{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px}
 #seance .fil{height:5px;border-radius:3px;background:#151228;margin-top:6px;overflow:hidden}
 #seance .fil span{display:block;height:100%;background:var(--orClair);width:0%}
 #barre{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 12px 8px}
-#barre button{flex:1;min-width:84px;padding:10px 6px;border-radius:12px;font-size:12.5px;font-weight:600;border:1px solid rgba(90,75,176,.6);background:var(--nuitSoft);color:var(--perle)}
+#barre button{flex:1;min-width:84px;padding:10px 6px;border-radius:12px;font-size:14px;font-weight:600;border:1px solid rgba(90,75,176,.6);background:var(--nuitSoft);color:var(--perle)}
 #barre button.actif{background:var(--orClair);color:var(--nuit);border-color:var(--orClair)}
-#pied{margin:0 12px 10px;font-size:11.5px;color:var(--subtil);text-align:center}
+body.en-seance [data-pose],body.en-seance #genre,body.en-seance #vue,body.en-seance #reglages,body.en-seance #sousTitre,body.en-seance #diag,body.en-seance #pied,body.en-seance #lienCredits{display:none}
+#pied{display:none;margin:0 12px 10px;font-size:13px;color:var(--subtil);text-align:center}
+#pied.ouvert{display:block}
+#lienCredits{margin:0 12px 10px;text-align:center;font-size:14px}
+#lienCredits a{color:var(--subtil)}
 select{background:var(--nuitSoft);color:var(--perle);border:1px solid rgba(90,75,176,.6);border-radius:8px;padding:6px}
 .erreur{margin:8px 12px;padding:12px;border-radius:12px;background:#3a1f2b;border:1px solid #b0647a;font-size:13px}
 </style>
@@ -36,7 +40,7 @@ select{background:var(--nuitSoft);color:var(--perle);border:1px solid rgba(90,75
 <div id="scene"></div>
 <div id="seance">
   <div class="etape" id="etapeTxt">Prêt — appuie sur « Séance guidée »</div>
-  <div class="benefice" id="beneficeTxt">Personnage animé déposé par Claude : gestes prêts dans le fichier, marqueurs sur repères osseux. Voix activée : un clic pour la couper.</div>
+  <div class="benefice" id="beneficeTxt">Voix et musique activées — un clic pour les couper.</div>
   <div class="minuteur" id="minuteur">00:00</div>
   <div class="fil"><span id="fil"></span></div>
 </div>
@@ -63,6 +67,7 @@ select{background:var(--nuitSoft);color:var(--perle);border:1px solid rgba(90,75
     <option value="5">5 min</option>
   </select></label>
 </div>
+<div id="lienCredits"><a href="#" id="creditsLien">Crédits et licences</a></div>
 <div id="pied">Personnages : Claude, 16/12/2026 (corps MakeHuman CC0, paquet ara3d-data ; squelette, gestes et respiration faits pour le projet). Musique : Meditation Impromptu 01 (Drive, à partager « toute personne avec le lien »). Cartographie : carte-corps v1.0 (CC BY-SA, Acu361). Voix navigateur provisoire, en attendant la voix enregistrée de Pierre. Site de test — accès testeurs uniquement.</div>
 <audio id="musiqueA" preload="none" src="https://drive.usercontent.google.com/download?id=1siPkyyRP0eg6-I1YDwyknYBySPXydAR3&export=download"></audio>
 <audio id="musiqueB" preload="none" src="https://drive.usercontent.google.com/download?id=1siPkyyRP0eg6-I1YDwyknYBySPXydAR3&export=download"></audio>
@@ -130,6 +135,8 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 0.95, 0);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
 controls.minDistance = 1.5; controls.maxDistance = 6;
+let autoCam = true;
+controls.addEventListener("start", () => { autoCam = false; });
 const key = new THREE.DirectionalLight(0xFFF2D8, 1.6);
 key.position.set(2.5, 4.5, 3); key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6;
@@ -294,6 +301,7 @@ function creeMarqueur(nom) {
   scene.add(m); marqueurs[nom] = m;
 }
 ["crane_sommet","front_sourcils","bout_nez","sternum_milieu","sternum_fin","pubis","coccyx"].forEach(creeMarqueur);
+["crane_sommet","front_sourcils","bout_nez"].forEach(n => marqueurs[n].scale.setScalar(0.62));
 function attacheMarqueursReperes() {
   let n = 0;
   Object.keys(marqueurs).forEach(nom => {
@@ -335,20 +343,31 @@ const POSES = {
   s5: ["crane_sommet", "pubis"], s6: ["coccyx", "pubis"]
 };
 const GESTES = { repos: "repos", s1: "etape_1", s2: "etape_2", s3: "etape_3", s4: "etape_4", s5: "etape_5", s6: "etape_6" };
+const CADRES = {
+  repos: { pos: [0.25, 1.45, 2.9], cible: [0, 0.95, 0] },
+  s1: { pos: [0.55, 1.55, 1.05], cible: [0, 1.5, 0] },
+  s2: { pos: [0.55, 1.55, 1.05], cible: [0, 1.5, 0] },
+  s3: { pos: [0.4, 1.4, 1.5], cible: [0, 1.32, 0] },
+  s4: { pos: [0.4, 1.38, 1.4], cible: [0, 1.25, 0] },
+  s5: { pos: [0.35, 1.25, 2.1], cible: [0, 1.15, 0] },
+  s6: { pos: [0.15, 1.2, -2.1], cible: [0, 1.1, 0] }
+};
+const camPosC = new THREE.Vector3(0.25, 1.45, 2.9), camCibC = new THREE.Vector3(0, 0.95, 0);
+function cadre(nom) { const c = CADRES[nom] || CADRES.repos; camPosC.set(c.pos[0], c.pos[1], c.pos[2]); camCibC.set(c.cible[0], c.cible[1], c.cible[2]); }
 const SEANCE = [
   { pose: "repos", fixe: 15, texte: "Installation — assis, debout ou allongé, à ton aise", benefice: "Habillé, sans pression, le bout des doigts", court: "Installation.",
     voix: "Installe-toi assis, debout ou allongé, comme c'est le plus agréable pour toi. Ferme les yeux. Respire calmement." },
-  { pose: "s1", texte: "Étape 1 — droite au sommet du crâne (elle y reste), gauche entre les sourcils", benefice: "Vivifie la mémoire, prévient le déclin cognitif", court: "Étape un. Sommet du crâne, et entre les sourcils.",
-    voix: "Pose le bout des doigts de ta main droite au sommet de ton crâne. Elle restera là jusqu'à la fin. Pose le bout des doigts de ta main gauche entre tes sourcils." },
-  { pose: "s2", texte: "Étape 2 — gauche sous la pointe du nez", benefice: "Harmonise les organes reproducteurs", court: "Étape deux. Sous la pointe du nez.",
+  { pose: "s1", texte: "Étape 1 — droite au sommet du crâne (elle y reste), gauche entre les sourcils", benefice: "Accompagne la mémoire et la concentration", court: "Étape un. Sommet du crâne, et entre les sourcils.",
+    voix: "Pose le bout des doigts de ta main droite au sommet de ton crâne. Elle restera là jusqu'à la dernière étape. Pose le bout des doigts de ta main gauche entre tes sourcils." },
+  { pose: "s2", texte: "Étape 2 — gauche sous la pointe du nez", benefice: "Accompagne l'harmonie des organes reproducteurs", court: "Étape deux. Sous la pointe du nez.",
     voix: "Fais glisser le bout des doigts de ta main gauche sous la pointe de ton nez." },
-  { pose: "s3", texte: "Étape 3 — gauche au milieu du sternum", benefice: "Aide la respiration et les poumons, fortifie le système immunitaire", court: "Étape trois. Milieu du sternum.",
+  { pose: "s3", texte: "Étape 3 — gauche au milieu du sternum", benefice: "Accompagne la respiration et soutient les défenses naturelles", court: "Étape trois. Milieu du sternum.",
     voix: "Pose le bout des doigts de ta main gauche au milieu de ton sternum." },
-  { pose: "s4", texte: "Étape 4 — gauche à la fin du sternum", benefice: "Fortifie les organes digestifs", court: "Étape quatre. Fin du sternum.",
+  { pose: "s4", texte: "Étape 4 — gauche à la fin du sternum", benefice: "Accompagne la digestion", court: "Étape quatre. Fin du sternum.",
     voix: "Pose le bout des doigts de ta main gauche à la fin de ton sternum." },
-  { pose: "s5", texte: "Étape 5 — gauche sur le pubis", benefice: "Fortifie la colonne vertébrale", court: "Étape cinq. Sur le pubis.",
+  { pose: "s5", texte: "Étape 5 — gauche sur le pubis", benefice: "Accompagne le dos et la colonne vertébrale", court: "Étape cinq. Sur le pubis.",
     voix: "Pose le bout des doigts de ta main gauche sur ton pubis." },
-  { pose: "s6", texte: "Étape 6 — gauche reste au pubis, droite glisse au coccyx", benefice: "Aide la circulation des jambes et des pieds", court: "Étape six. Pubis, et coccyx.",
+  { pose: "s6", texte: "Étape 6 — gauche reste au pubis, droite glisse au coccyx", benefice: "Accompagne la circulation des jambes et des pieds", court: "Étape six. Pubis, et coccyx.",
     voix: "Laisse ta main gauche sur le pubis. Fais glisser ta main droite jusqu'à ton coccyx." },
   { pose: "repos", fixe: 20, texte: "Repos — laisse faire, laisse couler", benefice: "Le courant central descend devant et remonte derrière", court: "Repos. Laisse couler.",
     voix: "Relâche tout. Laisse faire. Repose-toi." }
@@ -356,8 +375,10 @@ const SEANCE = [
 let poseActuelle = "repos";
 function vaPoser(nom) {
   poseActuelle = nom;
-  Object.keys(marqueurs).forEach(k => { marqueurs[k].userData.actif = (POSES[nom] || []).includes(k); });
+  autoCam = true;
+  cadre(nom);
   geste(GESTES[nom] || "repos");
+  [...$("barre").querySelectorAll("button[data-pose]")].forEach(b => b.classList.toggle("actif", b.dataset.pose === nom));
 }
 function dureeEtape(et) {
   if (et.fixe) return et.fixe;
@@ -386,6 +407,10 @@ function parleEtape(et) {
   if (dureeEtape(et) <= 5) parle(et.court || et.texte, true);
   else parle(et.voix, false);
 }
+let veille = null;
+async function demandeVeille() { try { veille = await navigator.wakeLock.request("screen"); } catch (e) {} }
+function relacheVeille() { try { if (veille) { veille.release(); veille = null; } } catch (e) {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && seance.actif) demandeVeille(); });
 
 /* ---- musique : pièce entière, boucle fluide par fondu enchaîné ; adresse de repli ---- */
 let musiqueOn = false, pisteActive = "A", tentativeMusique = 0;
@@ -447,11 +472,15 @@ function majSeance(nowMs) {
 }
 function demarreSeance() {
   seance.actif = true; seance.idx = 0; seance.tDebut = performance.now();
+  document.body.classList.add("en-seance");
+  demandeVeille();
   $("joue").textContent = "⏸ Arrêter";
   vaPoser(SEANCE[0].pose); parleEtape(SEANCE[0]);
 }
 function arreteSeance(termine) {
   seance.actif = false;
+  document.body.classList.remove("en-seance");
+  relacheVeille();
   $("joue").textContent = "▶ Séance guidée";
   if (voixOn && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   if (termine) {
@@ -486,6 +515,7 @@ $("barre").addEventListener("click", (e) => {
     if (et) { $("etapeTxt").textContent = et.texte; $("beneficeTxt").textContent = et.benefice || ""; $("minuteur").textContent = "—"; $("fil").style.width = "0%"; }
   }
 });
+$("creditsLien").addEventListener("click", (e) => { e.preventDefault(); $("pied").classList.toggle("ouvert"); });
 
 /* ---- boucle : mixeur des clips, marqueurs attachés, allumage à l'étape active ---- */
 function taille() {
@@ -493,7 +523,9 @@ function taille() {
   renderer.setSize(r.width, r.height);
   camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
 }
-window.addEventListener("resize", taille); taille();
+window.addEventListener("resize", taille);
+new ResizeObserver(taille).observe(zone);
+taille();
 const horloge = new THREE.Clock();
 const V_BAS = new THREE.Vector3(0, -1, 0);
 const E_REPOS = {};
@@ -506,6 +538,7 @@ function boucle(nowMs) {
   const dt = horloge.getDelta();
   if (mixeur) mixeur.update(dt);
   controls.update();
+  if (autoCam) { const k = 1 - Math.exp(-dt * 1.6); camera.position.lerp(camPosC, k); controls.target.lerp(camCibC, k); }
   const t = nowMs / 1000;
   if (!mixeur && personnage) {
     const base = personnage.userData.solY0 || 0;
@@ -527,8 +560,11 @@ function boucle(nowMs) {
       piv.quaternion.slerp(qCible, 0.05);
     });
   }
-  Object.values(marqueurs).forEach(m => {
-    const actif = m.userData.actif;
+  const posesEtape = POSES[poseActuelle] || [];
+  Object.entries(marqueurs).forEach(([nomM, m]) => {
+    const actif = posesEtape.includes(nomM);
+    m.visible = actif;
+    m.userData.actif = actif;
     m.material.opacity = actif ? 1.0 : 0.75;
     m.userData.halo.material.opacity = actif ? 0.3 : 0.12;
     m.userData.anneau.material.opacity = actif ? 0.7 : 0.35;
