@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Objectif Sérénité — EX0165 Bhu Mudra — l'ancrage vers la terre (pilote)</title>
+<style>
+:root{--nuit:#1E1B3A;--nuitSoft:#2A2650;--orClair:#E8C547;--indigo:#5A4BB0;--subtil:#C9BEF0;--perle:#FCFAF6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--nuit);color:var(--perle)}
+body{font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+main{width:100%;max-width:440px;padding:18px 14px 30px;display:flex;flex-direction:column;flex:1}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600}
+h1{font-size:26px}h2{font-size:24px}
+.sous{color:var(--subtil);font-size:14px;margin-top:3px}
+.carte{background:var(--nuitSoft);border:1px solid rgba(90,75,176,.4);border-radius:18px;padding:14px;margin-top:14px}
+.carte h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;margin-bottom:10px}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button{flex:1;min-width:86px;padding:9px 6px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid rgba(227,166,43,.4);background:transparent;color:var(--subtil)}
+.presets button[aria-pressed=true]{background:#E3A62B;color:var(--nuit);border-color:#E3A62B}
+button.big{margin-top:16px;padding:15px;border-radius:14px;border:none;background:var(--orClair);color:var(--nuit);font-size:17px;font-weight:700}
+.note{margin-top:11px;font-size:12.5px;color:var(--subtil);text-align:center}
+#seance{display:none;flex-direction:column;flex:1;align-items:center}
+.haut{display:flex;align-items:center;gap:10px;margin-top:2px}
+.badge{width:34px;height:34px;border-radius:999px;background:var(--indigo);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+#zone{font-size:18px}
+#chrono{font-size:42px;font-weight:300;letter-spacing:2px;margin-top:8px;font-variant-numeric:tabular-nums}
+.ficheEtape{width:100%;background:var(--nuitSoft);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13.5px;line-height:1.55}
+.ficheEtape p{margin:2px 0}.ficheEtape b{color:var(--perle)}
+.geste{color:var(--subtil)}
+.intention{color:var(--orClair);margin-top:8px}
+.actions{display:flex;gap:10px;margin-top:12px;width:100%}
+.actions button{flex:1;padding:12px;border-radius:12px;border:1px solid rgba(90,75,176,.5);background:transparent;color:var(--perle);font-size:15px;font-weight:600}
+#fin{display:none;flex-direction:column;align-items:center;text-align:center;padding-top:24px}
+#fin p{color:var(--subtil);font-size:14.5px;max-width:320px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <div id="accueil">
+    <h1>Bhu Mudra — l'ancrage vers la terre</h1>
+    <div class="sous">EX0165 · brique mudra de la routine du matin · essai individuel</div>
+    <div class="carte">
+      <h3>Réglage du temps</h3>
+      <div class="presets" id="presets"></div>
+    </div>
+    <div class="note">Texte de Pierre (« Mudra routine du matin », 2021), adapté fiche EX0165 · PROPOSITION, pilote du 17/12/2026 · carillon à la fin.</div>
+    <button class="big" id="go">Commencer</button>
+  </div>
+  <div id="seance">
+    <div class="haut"><span class="badge">&#9995;</span><span id="zone">Bhu Mudra — l'ancrage vers la terre</span></div>
+    <div id="chrono">1:00</div>
+    <div class="ficheEtape" id="fiche"></div>
+    <div class="actions">
+      <button id="pause">Pause</button>
+      <button id="stop">Arrêter</button>
+    </div>
+  </div>
+  <div id="fin">
+    <h2>C'est fait</h2>
+    <p>Ce qui était bien ou gênant dans la présentation : chaque retour corrige le pilote.</p>
+    <button class="big" id="retour">Recommencer</button>
+  </div>
+</main>
+<script>
+var GESTE = "Joindre, sur chaque main, le bout du pouce, de l'annulaire et de l'auriculaire. Les autres doigts détendus. Les mains tournées vers le sol.";
+var INTENTION = "Prendre l'engagement envers soi-même et envers la terre : on peut compter sur elle.";
+var $ = function(s){ return document.getElementById(s); };
+var duree = 60, restant = 0, timer = null, enPause = false;
+var fmt = function(s){ return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+[[1,"Doucement · 1 min"],[2,"Posé · 2 min"],[3,"Profond · 3 min"],[5,"Long · 5 min"]].forEach(function(p){
+  var b = document.createElement("button");
+  b.textContent = p[1];
+  b.setAttribute("aria-pressed", p[0]*60 === 60 ? "true" : "false");
+  b.onclick = function(){ duree = p[0]*60; var bs = $("presets").children; for (var j=0;j<bs.length;j++) bs[j].setAttribute("aria-pressed", bs[j]===b ? "true":"false"); };
+  $("presets").appendChild(b);
+});
+$("fiche").innerHTML = '<p class="geste"><b>Geste :</b> ' + GESTE + '</p>' + (INTENTION ? '<p class="intention"><b>Intention :</b> ' + INTENTION + '</p>' : '');
+function tick(){
+  if (enPause) return;
+  restant--;
+  if (restant <= 0){ carillon(); vibre(); return fin(); }
+  $("chrono").textContent = fmt(restant);
+}
+function carillon(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    var ctx = new AC();
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = 528;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.2);
+    o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 2.3);
+    setTimeout(function(){ ctx.close(); }, 2600);
+  }catch(err){}
+}
+function vibre(){ if (navigator.vibrate) navigator.vibrate([180,120,180]); }
+function debut(){
+  $("accueil").style.display = "none"; $("fin").style.display = "none";
+  $("seance").style.display = "flex"; enPause = false; $("pause").textContent = "Pause";
+  restant = duree; $("chrono").textContent = fmt(restant);
+  clearInterval(timer); timer = setInterval(tick, 1000);
+}
+function fin(){
+  clearInterval(timer);
+  $("seance").style.display = "none"; $("fin").style.display = "flex";
+  carillon(); vibre();
+}
+$("go").onclick = debut;
+$("pause").onclick = function(){ enPause = !enPause; $("pause").textContent = enPause ? "Reprendre" : "Pause"; };
+$("stop").onclick = function(){ clearInterval(timer); $("seance").style.display = "none"; $("accueil").style.display = "block"; };
+$("retour").onclick = function(){ $("fin").style.display = "none"; $("accueil").style.display = "block"; };
+</script>
+</body>
+</html>
