@@ -525,9 +525,15 @@ import { GLTFLoader } from "../libs/GLTFLoader.js";
 let scene, camera, renderer, mixer, pers, clips = {}, actuel = null, az = 0, azBut = 0;
 const ALIAS = { relache: "repos", passage_dos: "repos" };
 const clipDe = (nom) => clips[nom] || clips[ALIAS[nom]] || null;
+let initP = null;
 async function init() {
   if (renderer) return true;
-  const cap = window.CAP;
+  if (initP) return initP;
+  initP = initUneSeuleFois();
+  return initP;
+}
+async function initUneSeuleFois() {
+  const cap = (typeof CAP !== "undefined" && CAP) || window.CAP || null;
   if (!cap || !cap.personnage) return false;
   const loader = new GLTFLoader();
   const cands = [];
@@ -594,7 +600,7 @@ window.MOTEUR_3D = {
   geste,
   pause: () => { if (mixer) mixer.timeScale = 0; },
   reprise: () => { if (mixer) mixer.timeScale = 1; },
-  stop: () => { azBut = 0; geste("repos"); }
+  stop: () => { if (mixer) mixer.timeScale = 1; azBut = 0; geste("repos"); }
 };
 </script>
 </body>
