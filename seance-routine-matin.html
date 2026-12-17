@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Objectif Sérénité — Routine du matin (pilote)</title>
+<style>
+:root{--nuit:#1E1B3A;--nuitSoft:#2A2650;--orClair:#E8C547;--indigo:#5A4BB0;--subtil:#C9BEF0;--perle:#FCFAF6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--nuit);color:var(--perle)}
+body{font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+main{width:100%;max-width:440px;padding:18px 14px 30px;display:flex;flex-direction:column;flex:1}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600}
+h1{font-size:28px}h2{font-size:24px}
+.sous{color:var(--subtil);font-size:14px;margin-top:3px}
+.carte{background:var(--nuitSoft);border:1px solid rgba(90,75,176,.4);border-radius:18px;padding:14px;margin-top:14px}
+.carte h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;margin-bottom:10px}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button{flex:1;min-width:86px;padding:9px 6px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid rgba(227,166,43,.4);background:transparent;color:var(--subtil)}
+.presets button[aria-pressed=true]{background:#E3A62B;color:var(--nuit);border-color:#E3A62B}
+.parEtape{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+.ligne{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--subtil)}
+.num{width:24px;height:24px;flex:none;border-radius:999px;background:var(--indigo);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.ligne .titreEtape{flex:1}
+.ligne button{width:30px;height:30px;border-radius:999px;border:1px solid rgba(90,75,176,.5);background:transparent;color:var(--perle);font-size:16px}
+.ligne .val{width:52px;text-align:center;font-variant-numeric:tabular-nums;color:var(--orClair);font-weight:600}
+button.big{margin-top:16px;padding:15px;border-radius:14px;border:none;background:var(--orClair);color:var(--nuit);font-size:17px;font-weight:700}
+.note{margin-top:11px;font-size:12.5px;color:var(--subtil);text-align:center}
+#seance{display:none;flex-direction:column;flex:1;align-items:center}
+.haut{display:flex;align-items:center;gap:10px;margin-top:2px}
+.badge{width:34px;height:34px;border-radius:999px;background:var(--indigo);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+#zone{font-size:19px}
+#chrono{font-size:42px;font-weight:300;letter-spacing:2px;margin-top:8px;font-variant-numeric:tabular-nums}
+.ficheEtape{width:100%;background:var(--nuitSoft);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13.5px;line-height:1.55}
+.ficheEtape p{margin:2px 0}.ficheEtape b{color:var(--perle)}
+.geste{color:var(--subtil)}
+.intention{color:var(--orClair);margin-top:8px}
+.actions{display:flex;gap:10px;margin-top:12px;width:100%}
+.actions button{flex:1;padding:12px;border-radius:12px;border:1px solid rgba(90,75,176,.5);background:transparent;color:var(--perle);font-size:15px;font-weight:600}
+#fin{display:none;flex-direction:column;align-items:center;text-align:center;padding-top:24px}
+#fin p{color:var(--subtil);font-size:14.5px;max-width:320px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <div id="accueil">
+    <h1>Routine du matin</h1>
+    <div class="sous">Accueil des mains, puis cinq mudras · EX0022 devenu protocole</div>
+    <div class="carte">
+      <h3>Réglage du temps par étape</h3>
+      <div class="presets" id="presets"></div>
+      <div class="parEtape" id="parEtape"></div>
+    </div>
+    <div class="note">Textes de Pierre (« Mudra routine du matin », 2021), adaptés en fiches EX0161–EX0165 · PROPOSITION, pilote du 17/12/2026 · silence sonore, carillon au passage.</div>
+    <button class="big" id="go">Commencer la routine</button>
+  </div>
+  <div id="seance">
+    <div class="haut"><span class="badge" id="num">1</span><span id="zone"></span></div>
+    <div id="chrono">1:00</div>
+    <div class="ficheEtape" id="fiche"></div>
+    <div class="actions">
+      <button id="pause">Pause</button>
+      <button id="stop">Arrêter</button>
+    </div>
+  </div>
+  <div id="fin">
+    <h2>La routine est faite</h2>
+    <p>La journée commence, posée. Ce qui était bien ou gênant dans la présentation : chaque retour corrige le pilote.</p>
+    <button class="big" id="retour">Recommencer</button>
+  </div>
+</main>
+<script>
+var ETAPES = [
+  { n: 1, nom: "Accueil des mains", duree: 60,
+    geste: "Regarder ses mains, le dos puis la paume. Les frotter avec douceur, en pensant à tout ce qu'elles ont fait. Puis s'applaudir avec rythme et un sourire : le son purifie, les vibrations rassurent." },
+  { n: 2, nom: "Hridayaya Mudra — le sceau du cœur", duree: 60,
+    geste: "Assis, la main droite se pose avec tendresse sur la zone du cœur. Sentir le battement sous la paume. Rapprocher l'index et le pouce (Chin mudra), les autres doigts détendus. Le bras gauche reste le long du corps, main sur la jambe.",
+    intention: "Mettre entre les doigts ce que l'on souhaiterait expérimenter dans la journée." },
+  { n: 3, nom: "Samputa Mudra — les sceaux du petit trésor", duree: 60,
+    geste: "Main droite sur la cuisse, paume au ciel. Main gauche posée au-dessus, en laissant un espace entre les deux mains. Après l'intention, pouce et index s'écartent : le petit trésor se partage.",
+    intention: "Que veut-on faire de cette journée ? Comment exprimer ce que l'on est ? Comment accueillir ce que les autres offrent ? Se mettre au service, concrètement ?" },
+  { n: 4, nom: "Anjali Mudra — le mudra du temple intérieur", duree: 60,
+    geste: "Paumes jointes au niveau du cœur. Les doigts et le contour des paumes se touchent, un espace reste au creux des paumes. Avant-bras parallèles au sol, décollés du corps.",
+    intention: "Aujourd'hui, on prend l'engagement de saisir toutes les occasions de la journée pour se rappeler sa nature profonde et lumineuse, l'exprimer et la faire rayonner." },
+  { n: 5, nom: "Shakti Prana Mudra — équilibre et harmonie", duree: 60,
+    geste: "Lever les mains en inspirant. Tourner les mains en expirant, poursuivre le mouvement porté par le souffle. Puis observer l'alignement du corps, sa stabilité, son équilibre.",
+    intention: "Respirer dans le mouvement, puis observer l'équilibre." },
+  { n: 6, nom: "Bhu Mudra — l'ancrage vers la terre", duree: 60,
+    geste: "Joindre, sur chaque main, le bout du pouce, de l'annulaire et de l'auriculaire. Les autres doigts détendus. Les mains tournées vers le sol.",
+    intention: "Prendre l'engagement envers soi-même et envers la terre : on peut compter sur elle." }
+];
+var $ = function(s){ return document.getElementById(s); };
+var durees = ETAPES.map(function(e){ return e.duree; });
+var etape = -1, restant = 0, timer = null, enPause = false;
+var fmt = function(s){ return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+function majVals(){
+  var ls = $("parEtape").children;
+  for (var i=0;i<ls.length;i++) ls[i].querySelector(".val").textContent = fmt(durees[i]);
+}
+function accueil(){
+  var presets = [[1,"Doucement · 1 min"],[2,"Posé · 2 min"],[3,"Profond · 3 min"]];
+  presets.forEach(function(p){
+    var b = document.createElement("button");
+    b.textContent = p[1];
+    b.setAttribute("aria-pressed", p[0]*60 === 60 ? "true" : "false");
+    b.onclick = function(){
+      durees = ETAPES.map(function(){ return p[0]*60; });
+      var bs = $("presets").children;
+      for (var j=0;j<bs.length;j++) bs[j].setAttribute("aria-pressed", bs[j]===b ? "true":"false");
+      majVals();
+    };
+    $("presets").appendChild(b);
+  });
+  ETAPES.forEach(function(e,i){
+    var l = document.createElement("div"); l.className = "ligne";
+    l.innerHTML = '<span class="num">'+(i+1)+'</span><span class="titreEtape">'+e.nom+'</span>';
+    var moins = document.createElement("button"); moins.textContent = "–";
+    var val = document.createElement("span"); val.className = "val";
+    var plus = document.createElement("button"); plus.textContent = "+";
+    moins.onclick = function(){ durees[i] = Math.max(30, durees[i]-30); val.textContent = fmt(durees[i]); };
+    plus.onclick = function(){ durees[i] = Math.min(300, durees[i]+30); val.textContent = fmt(durees[i]); };
+    val.textContent = fmt(durees[i]);
+    l.append(moins, val, plus);
+    $("parEtape").appendChild(l);
+  });
+}
+function montreEtape(){
+  etape++;
+  if (etape >= ETAPES.length) return fin();
+  var e = ETAPES[etape];
+  $("num").textContent = e.n;
+  $("zone").textContent = e.nom;
+  $("fiche").innerHTML =
+    '<p class="geste"><b>Geste :</b> '+e.geste+'</p>' +
+    (e.intention ? '<p class="intention"><b>Intention :</b> '+e.intention+'</p>' : '');
+  restant = durees[etape];
+  $("chrono").textContent = fmt(restant);
+  clearInterval(timer); timer = setInterval(tick, 1000);
+}
+function tick(){
+  if (enPause) return;
+  restant--;
+  if (restant <= 0){ carillon(); vibre(); return montreEtape(); }
+  $("chrono").textContent = fmt(restant);
+}
+function carillon(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    var ctx = new AC();
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = 528;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.2);
+    o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 2.3);
+    setTimeout(function(){ ctx.close(); }, 2600);
+  }catch(err){}
+}
+function vibre(){ if (navigator.vibrate) navigator.vibrate([180,120,180]); }
+function debut(){
+  $("accueil").style.display = "none"; $("fin").style.display = "none";
+  $("seance").style.display = "flex"; etape = -1; enPause = false;
+  $("pause").textContent = "Pause";
+  montreEtape();
+}
+function fin(){
+  clearInterval(timer);
+  $("seance").style.display = "none"; $("fin").style.display = "flex";
+  carillon(); vibre();
+}
+$("go").onclick = debut;
+$("pause").onclick = function(){ enPause = !enPause; $("pause").textContent = enPause ? "Reprendre" : "Pause"; };
+$("stop").onclick = function(){ clearInterval(timer); $("seance").style.display = "none"; $("accueil").style.display = "block"; };
+$("retour").onclick = function(){ $("fin").style.display = "none"; $("accueil").style.display = "block"; };
+accueil();
+</script>
+</body>
+</html>
