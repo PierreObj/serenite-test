@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Neurosubtil — séance guidée</title>
+<style>
+/* Charte Objectif Sérénité v1 — moteur unique : lit la capsule, le dictionnaire et la carte au chargement
+   Bras articulés : épaule-coude-main en cinématique inverse, le mouvement se voit comme un geste */
+:root{--nuit:#1E1B3A;--nuitSoft:#2A2650;--or:#E3A62B;--orClair:#E8C547;--indigo:#5A4BB0;--subtil:#C9BEF0;--perle:#FCFAF6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--nuit);color:var(--perle)}
+body{font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+main{width:100%;max-width:440px;padding:18px 14px 30px;display:flex;flex-direction:column;flex:1}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600}
+h1{font-size:28px}h2{font-size:24px}
+.sous{color:var(--subtil);font-size:14px;margin-top:3px}
+#controle{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;display:none;white-space:pre-line;background:var(--nuitSoft);border:1px solid rgba(90,75,176,.5);color:var(--subtil)}
+#controle.ok{display:block}#controle.ok b{color:var(--orClair)}
+#controle.ko{display:block;border-color:#e06a5a;color:#e8a49a}
+.carte{background:var(--nuitSoft);border:1px solid rgba(90,75,176,.4);border-radius:18px;padding:14px;margin-top:14px}
+.carte h3{font-size:17px;margin-bottom:10px}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button{flex:1;min-width:86px;padding:9px 6px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid rgba(227,166,43,.4);background:transparent;color:var(--subtil)}
+.presets button[aria-pressed=true]{background:var(--or);color:var(--nuit);border-color:var(--or)}
+.parEtape{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+.ligne{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--subtil)}
+.num{width:24px;height:24px;flex:none;border-radius:999px;background:var(--indigo);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.ligne .titreEtape{flex:1}
+.ligne button{width:30px;height:30px;border-radius:999px;border:1px solid rgba(90,75,176,.5);background:transparent;color:var(--perle);font-size:16px}
+.ligne .val{width:52px;text-align:center;font-variant-numeric:tabular-nums;color:var(--orClair);font-weight:600}
+button.big{margin-top:16px;padding:15px;border-radius:14px;border:none;background:var(--orClair);color:var(--nuit);font-size:17px;font-weight:700}
+button.big:disabled{opacity:.35}
+.note{margin-top:11px;font-size:12.5px;color:var(--subtil);text-align:center}
+#seance{display:none;flex-direction:column;flex:1;align-items:center}
+.haut{display:flex;align-items:center;gap:10px;margin-top:2px}
+.badge{width:34px;height:34px;border-radius:999px;background:var(--indigo);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+#zone{font-size:19px}
+/* Corps TOUJOURS entier, quelle que soit la taille d'écran : ratio natif 546/1351, hauteur plafonnée au viewport */
+#figureBox{position:relative;margin:6px auto 0;border-radius:14px;overflow:hidden;background:var(--nuitSoft);aspect-ratio:546/1351;height:min(62vh,calc((100vw - 28px)*1351/546))}
+#zoomWrap{position:relative;width:100%;height:100%}
+#zoomWrap img{width:100%;height:100%;object-fit:fill;display:block}
+/* Gros-plan incrusté (petit carré) : détail du visage sans jamais couper le corps principal */
+#grosPlan{position:absolute;top:8px;left:8px;z-index:3;width:38%;aspect-ratio:1;border-radius:10px;border:1px solid rgba(232,197,71,.55);background-color:var(--nuitSoft);background-repeat:no-repeat;display:none}
+#brasOverlay{position:absolute;top:0;left:0;width:100%;height:100%}
+#zoomWrap canvas{position:relative;z-index:2}
+#lueur{position:absolute;inset:0;z-index:1;pointer-events:none;transition:background 1.5s ease}
+.pastille{display:inline-block;width:12px;height:12px;border-radius:999px;vertical-align:-1px;margin-right:5px;border:1px solid rgba(252,250,246,.4)}
+#vueDos{position:absolute;top:8px;right:8px;z-index:2;font-size:11px;color:var(--subtil);background:rgba(30,27,58,.7);padding:3px 8px;border-radius:999px;display:none}
+#chrono{font-size:42px;font-weight:300;letter-spacing:2px;margin-top:8px;font-variant-numeric:tabular-nums}
+.ficheEtape{width:100%;background:var(--nuitSoft);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13.5px;line-height:1.55}
+.ficheEtape p{margin:2px 0}.ficheEtape b{color:var(--perle)}
+.droite{color:var(--subtil)}.gauche{color:var(--orClair)}
+.actions{display:flex;gap:10px;margin-top:12px;width:100%}
+.actions button{flex:1;padding:12px;border-radius:12px;border:1px solid rgba(90,75,176,.5);background:transparent;color:var(--perle);font-size:15px;font-weight:600}
+#fin{display:none;flex-direction:column;align-items:center;text-align:center;padding-top:24px}
+#fin p{color:var(--subtil);font-size:14.5px;max-width:320px;margin-top:8px}
+#erreur{display:none;margin-top:18px;padding:14px;border:1px solid #e06a5a;border-radius:14px;color:#e8a49a;font-size:14px;text-align:center}
+.ficheEtape .geste{color:var(--subtil)}.ficheEtape .intention{color:var(--orClair);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <div id="controle" role="status"></div>
+
+  <div id="accueil">
+    <h1 id="titre"></h1>
+    <div class="sous" id="sous"></div>
+    <div class="carte">
+      <h3>Réglage du temps par posture</h3>
+      <div class="presets" id="presets"></div>
+      <div class="parEtape" id="parEtape"></div>
+    </div>
+    <div class="note" id="noteDuree"></div>
+    <button class="big" id="go">Commencer</button>
+  </div>
+
+  <div id="seance">
+    <div class="haut"><span class="badge" id="num">1</span><span id="zone"></span></div>
+    <div id="figureBox">
+      <span id="vueDos">vue de dos</span>
+      <div id="grosPlan" aria-hidden="true"></div>
+      <div id="lueur" aria-hidden="true"></div>
+      <div id="zoomWrap">
+        <img id="figureImg" alt="Corps de référence (carte validée)">
+        <svg id="brasOverlay" viewBox="0 0 546 1351" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      </div>
+    </div>
+    <div id="chrono">2:00</div>
+    <div class="ficheEtape" id="fiche"></div>
+    <div class="actions">
+      <button id="pause">Pause</button>
+      <button id="stop">Arrêter</button>
+    </div>
+  </div>
+
+  <div id="fin">
+    <h2>Séance terminée</h2>
+    <p id="finTxt"></p>
+    <button class="big" id="retour">Recommencer</button>
+  </div>
+
+  <div id="erreur"></div>
+</main>
+
+<script>
+/* MOTEUR UNIQUE — aucune donnée recopiée ici.
+   Lit au chargement : capsules/<ex>.json, dictionnaire/points-v0.1.json, carte-corps/figure.json (points vérifiés à l'œil par Claude).
+   Bras visibles : chaque main part de l'épaule, le coude suit en cinématique inverse, le geste se voit. */
+const PARAMS = new URLSearchParams(location.search);
+const EX = PARAMS.get("ex") || "EX0144";
+const SRC = PARAMS.get("src"); /* v3.1 : le serveur fournit l'adresse de la séance ; secours atelier par numéro */
+const CHEMINS = {
+  capsule: SRC || ("../capsules/" + EX + ".json"),
+  dictionnaire: "../dictionnaire/points-v0.1.json",
+  figure: "../carte-corps/figure.json",
+  img: "../carte-corps/"
+};
+const $ = (s) => document.getElementById(s);
+let CAP, DICT, FIG;
+let durees = [], etape = -1, restant = 0, timer = null, enPause = false, pauseDebut = 0;
+const fmt = (s) => { s = Math.max(0, Math.floor(Number(s) || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+async function charge() {
+  try {
+    const [c, d, f] = await Promise.all([CHEMINS.capsule, CHEMINS.dictionnaire, CHEMINS.figure].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + " : " + r.status); return r.json(); })));
+    CAP = c; DICT = d.points_des_fiches ?? d.points ?? d; FIG = f;
+  } catch (e) {
+    $("controle").style.display = "none";
+    $("accueil").style.display = "none";
+    const er = $("erreur");
+    er.style.display = "block";
+    er.textContent = "Cette page lit ses données dans le dépôt (capsule " + EX + ", dictionnaire, carte du corps). Ouvrez-la depuis l'adresse web du dépôt, pas par un double-clic. (" + e.message + ")";
+    throw e;
+  }
+}
+const pointDict = (id) => DICT.find((p) => p.id === id);
+const vueDe = (id) => (FIG.face.points[id] ? "face" : FIG.dos.points[id] ? "dos" : null);
+const coords = (id, vue) => {
+  const p = FIG[vue].points[id];
+  const c = p.milieu ?? p.gauche ?? p.droite;
+  return { x: c.x, y: c.y };
+};
+
+/* === Contrôle automatique de la fiche === */
+function controle() {
+  const e = [];
+  if ((CAP.schema ?? "").indexOf("capsule-v0.") !== 0) e.push("schéma inconnu : " + CAP.schema);
+  if (!Array.isArray(CAP.etapes) || CAP.etapes.length === 0) e.push("aucune étape");
+  const PRIMITIVES = ["poser_main", "contre_pression", "relache", "repos", "transition", "mudra"];
+  CAP.etapes.forEach((s, i) => {
+    if (s.n !== i + 1) e.push("ordre rompu à l'étape " + s.n);
+    if (PRIMITIVES.indexOf(s.primitive) === -1) e.push("primitive non gérée : " + s.primitive);
+    if (s.primitive === "poser_main") {
+      if (!pointDict(s.point)) e.push("étape " + s.n + " : point inconnu au dictionnaire (" + s.point + ")");
+      else if (!vueDe(s.point)) e.push("étape " + s.n + " : point absent de la carte (" + s.point + ")");
+    }
+    if (s.primitive === "mudra" && !s.geste) e.push("étape " + s.n + " : geste manquant");
+  });
+  if (CAP.invariant && !vueDe(CAP.invariant.point)) e.push("invariant absent de la carte (" + CAP.invariant.point + ")");
+  return e;
+}
+function afficheControle() {
+  const e = controle(), c = $("controle");
+  if (e.length) { c.className = "ko"; c.textContent = "Fiche refusée — contrôle automatique :\n· " + e.join("\n· "); $("go").disabled = true; return false; }
+  c.className = "ok";
+  c.innerHTML = "<b>Fiche contrôlée : OK</b> — " + CAP.etapes.length + " étapes, schéma " + CAP.schema + ", points sur la carte validée. Statut : " + (CAP.statut ?? "?") + ".";
+  return true;
+}
+function accueil() {
+  document.title = EX + " — " + (CAP.titre ?? "séance");
+  $("titre").textContent = CAP.titre ?? EX;
+  $("sous").textContent = EX + (CAP.zone ? " · " + CAP.zone : "") + (CAP.rythme ? " · " + CAP.rythme : "") + " · statut : " + (CAP.statut ?? "?") + " (essai de Pierre)";
+  const def = CAP.duree_defaut_s ?? 120;
+  const troisd = CAP.rendu === "trois_d";
+  $("noteDuree").textContent = troisd
+    ? "Durées fixées par la capsule (voix enregistrée) : " + CAP.etapes.length + " étapes."
+    : (CAP.duree_source ?? "durée par étape : " + (CAP.duree_defaut_s / 60) + " min");
+  durees = CAP.etapes.map((s) => troisd ? (s.duree_s ?? def) : def);
+  if (troisd) { $("presets").style.display = "none"; $("parEtape").style.display = "none"; }
+  [[1, "Essai · 1 min"], [2, "Débutant · 2 min"], [3, "Équilibré · 3 min"], [5, "Profond · 5 min"]].forEach(([m, l]) => {
+    const b = document.createElement("button");
+    b.textContent = l; b.setAttribute("aria-pressed", m * 60 === def);
+    b.onclick = () => { durees = CAP.etapes.map(() => m * 60); [...$("presets").children].forEach(x => x.setAttribute("aria-pressed", x === b)); majVals(); };
+    $("presets").appendChild(b);
+  });
+  CAP.etapes.forEach((s, i) => {
+    const l = document.createElement("div"); l.className = "ligne";
+    l.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="titreEtape">' + (s.nom ?? pointDict(s.point)?.endroit ?? s.point) + '</span>';
+    const moins = document.createElement("button"); moins.textContent = "–";
+    const val = document.createElement("span"); val.className = "val";
+    const plus = document.createElement("button"); plus.textContent = "+";
+    moins.onclick = () => { durees[i] = Math.max(60, durees[i] - 60); val.textContent = fmt(durees[i]); };
+    plus.onclick = () => { durees[i] = Math.min(300, durees[i] + 60); val.textContent = fmt(durees[i]); };
+    val.textContent = fmt(durees[i]);
+    l.append(moins, val, plus);
+    $("parEtape").appendChild(l);
+  });
+}
+const majVals = () => [...$("parEtape").children].forEach((l, i) => l.querySelector(".val").textContent = fmt(durees[i]));
+
+/* ===== Bras articulés : épaule -> coude -> poignet, en VOLUME (silhouette effilée), pas un trait ===== */
+const W = 546, H = 1351; /* repère natif de l'image (figure.json) */
+/* épaules : positions reprises telles quelles de figure.json (gauche/droite = corps de la personne) */
+const ET = {
+  face: { gauche: { x: 0.5986, y: 0.179 }, droite: { x: 0.401, y: 0.179 } },
+  dos: { gauche: { x: 0.6286, y: 0.1507 }, droite: { x: 0.3708, y: 0.1507 } }
+};
+/* longueurs de segments à l'échelle du corps (~30 cm et ~27 cm sur 1,75 m) */
+const L_BRAS = 0.155 * H, L_AVANT_BRAS = 0.14 * H;
+/* demi-largeurs de la silhouette : bras = volume, pas une ligne */
+const W_EPAULE = 0.075 * W, W_COUDE = 0.058 * W, W_POIGNET = 0.032 * W;
+const mains = { droite: { cible: null, depuis: null, t0: 0 }, gauche: { cible: null, depuis: null, t0: 0 } };
+const DUREE_MVT = 1.6;
+let rafOn = false;
+
+const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+/* cinématique inverse à 2 segments : position du coude ; plié vers l'EXTÉRIEUR du corps */
+function coudeIK(S, T) {
+  let dx = T.x - S.x, dy = T.y - S.y, d = Math.hypot(dx, dy);
+  if (d < 1) { dx = 0; dy = 1; d = 1; }
+  const dMax = L_BRAS + L_AVANT_BRAS - 2, dMin = Math.abs(L_BRAS - L_AVANT_BRAS) + 2;
+  const dC = Math.min(dMax, Math.max(dMin, d));
+  const Te = { x: S.x + dx / d * dC, y: S.y + dy / d * dC };
+  const ux = (Te.x - S.x) / dC, uy = (Te.y - S.y) / dC;
+  const a = (L_BRAS * L_BRAS - L_AVANT_BRAS * L_AVANT_BRAS + dC * dC) / (2 * dC);
+  const h = Math.sqrt(Math.max(0, L_BRAS * L_BRAS - a * a));
+  const centre = W / 2;
+  const e1 = { x: S.x + a * ux - h * uy, y: S.y + a * uy + h * ux };
+  const e2 = { x: S.x + a * ux + h * uy, y: S.y + a * uy - h * ux };
+  /* coude le plus loin de l'axe du corps : le bras bombe dehors, jamais sur le torse */
+  const E = Math.abs(e1.x - centre) >= Math.abs(e2.x - centre) ? e1 : e2;
+  return { E, T: Te };
+}
+
+/* silhouette du bras : polygone fermé avec largeur qui s'effile épaule -> coude -> poignet */
+function cheminBras(S, E, T) {
+  const n1x = -(E.y - S.y), n1y = E.x - S.x, l1 = Math.max(1, Math.hypot(n1x, n1y));
+  const u1x = n1x / l1, u1y = n1y / l1;
+  const n2x = -(T.y - E.y), n2y = T.x - E.x, l2 = Math.max(1, Math.hypot(n2x, n2y));
+  const u2x = n2x / l2, u2y = n2y / l2;
+  const f = (v) => Math.round(v * 10) / 10;
+  const pts = [
+    { x: S.x + u1x * W_EPAULE, y: S.y + u1y * W_EPAULE },
+    { x: E.x + u1x * W_COUDE, y: E.y + u1y * W_COUDE },
+    { x: E.x + u2x * W_COUDE, y: E.y + u2y * W_COUDE },
+    { x: T.x + u2x * W_POIGNET, y: T.y + u2y * W_POIGNET },
+    { x: T.x - u2x * W_POIGNET, y: T.y - u2y * W_POIGNET },
+    { x: E.x - u2x * W_COUDE, y: E.y - u2y * W_COUDE },
+    { x: E.x - u1x * W_COUDE, y: E.y - u1y * W_COUDE },
+    { x: S.x - u1x * W_EPAULE, y: S.y - u1y * W_EPAULE }
+  ];
+  return "M" + pts.map(p => f(p.x) + " " + f(p.y)).join(" L") + " Z";
+}
+
+function dessineBras() {
+  const svg = $("brasOverlay");
+  let out = "";
+  ["droite", "gauche"].forEach(m => {
+    const st = mains[m];
+    if (!st.vue || (!st.cible && !st.pos)) return;
+    const S = { x: ET[st.vue][m].x * W, y: ET[st.vue][m].y * H };
+    const T = st.affichee ?? st.pos;
+    const { E, T: Te } = coudeIK(S, T);
+    const coul = m === "droite" ? "#C9BEF0" : "#E8C547";
+    const sombre = m === "droite" ? "#9d8ed0" : "#c9a53a";
+    const chemin = cheminBras(S, E, Te);
+    out += '<g>' +
+      /* volume : silhouette pleine, articulation du coude lissée, épaule et poignet arrondis */
+      '<path d="' + chemin + '" fill="' + coul + '" stroke="#1E1B3A" stroke-width="5" stroke-linejoin="round" opacity="0.96"/>' +
+      '<circle cx="' + E.x + '" cy="' + E.y + '" r="' + W_COUDE + '" fill="' + coul + '" stroke="#1E1B3A" stroke-width="4" opacity="0.96"/>' +
+      '<circle cx="' + S.x + '" cy="' + S.y + '" r="' + W_EPAULE + '" fill="' + coul + '" stroke="#1E1B3A" stroke-width="4" opacity="0.96"/>' +
+      /* léger ombré côté intérieur : le bras lit comme un volume */
+      '<path d="' + chemin + '" fill="none" stroke="' + sombre + '" stroke-width="7" stroke-linejoin="round" opacity="0.25" transform="translate(3 0)"/>' +
+      mainGlyph(Te.x, Te.y, coul, st.flip) +
+      '</g>';
+  });
+  svg.innerHTML = out;
+}
+function mainGlyph(x, y, couleur, versLeBas) {
+  const r = (rx, ry, w, h, rr) => '<rect x="' + (x + rx) + '" y="' + (y + ry) + '" width="' + w + '" height="' + h + '" rx="' + rr + '" fill="' + couleur + '" stroke="#1E1B3A" stroke-width="4"/>';
+  const doigts = versLeBas
+    ? r(-20, -40, 40, 32, 13) + r(-17, -11, 8, 28, 4) + r(-6, -11, 8, 36, 4) + r(5, -11, 8, 36, 4) + r(16, -10, 7, 25, 3.5)
+    : r(-20, 8, 40, 32, 13) + r(-17, -18, 8, 28, 4) + r(-6, -26, 8, 36, 4) + r(5, -26, 8, 36, 4) + r(16, -14, 7, 25, 3.5);
+  return '<g class="vivante">' + doigts + '</g>';
+}
+function boucleMvt() {
+  if (enPause) { requestAnimationFrame(boucleMvt); return; }
+  let actif = false;
+  ["droite", "gauche"].forEach(m => {
+    const st = mains[m];
+    if (st.depuis && st.cible) {
+      const k = Math.min(1, (Date.now() - st.t0) / (DUREE_MVT * 1000));
+      const e = ease(k);
+      st.affichee = { x: st.depuis.x + (st.cible.x - st.depuis.x) * e, y: st.depuis.y + (st.cible.y - st.depuis.y) * e };
+      if (k >= 1) { st.pos = st.cible; st.depuis = null; st.affichee = st.cible; }
+      else actif = true;
+    } else if (st.pos) st.affichee = st.pos;
+  });
+  dessineBras();
+  if (actif) requestAnimationFrame(boucleMvt); else rafOn = false;
+}
+function poseMain(m, ptNorm, vue, flip) {
+  const st = mains[m];
+  const cible = { x: ptNorm.x * W, y: ptNorm.y * H };
+  if (!st.pos) st.pos = cible;
+  st.depuis = st.affichee ?? st.pos;
+  st.cible = cible;
+  st.vue = vue;
+  st.flip = flip;
+  st.t0 = Date.now();
+  if (!rafOn) { rafOn = true; requestAnimationFrame(boucleMvt); }
+}
+function brasAuRepos(vue) {
+  /* mains le long du corps avant le premier geste : le mouvement de montée se verra */
+  ["droite", "gauche"].forEach(m => {
+    const st = mains[m];
+    const coteVue = ET[vue][m].x < 0.5 ? 0.335 : 0.665;
+    st.pos = { x: coteVue * W, y: 0.44 * H };
+    st.affichee = st.pos; st.cible = null; st.depuis = null; st.vue = vue;
+  });
+  dessineBras();
+}
+function cacheMain(m) { mains[m].vue = null; mains[m].cible = null; mains[m].depuis = null; dessineBras(); }
+
+let dernierPoint = {};
+function montreEtape() {
+  etape++;
+  if (etape >= CAP.etapes.length) return fin();
+  const s = CAP.etapes[etape];
+  if (CAP.rendu === "trois_d") return etapeTroisD(s);
+  if (CAP.rendu === "texte") {
+    /* mudras : geste et intention, pas de figure — même chrono, même pause, même carillon */
+    $("num").textContent = s.n;
+    $("zone").textContent = s.nom ?? "";
+    $("figureBox").style.display = "none";
+    $("grosPlan").style.display = "none";
+    $("vueDos").style.display = "none";
+    $("fiche").innerHTML =
+      '<p class="geste"><b>Geste :</b> ' + (s.geste ?? "") + '</p>' +
+      (s.intention ? '<p class="intention"><b>Intention :</b> ' + s.intention + '</p>' : '') +
+      (s.benefice ? '<p class="gauche"><b>Bénéfice :</b> ' + s.benefice + '</p>' : '');
+    restant = durees[etape];
+    $("chrono").textContent = fmt(restant);
+    clearInterval(timer); timer = setInterval(tick, 1000);
+    return;
+  }
+  $("figureBox").style.display = "";
+  const vue = vueDe(s.point);
+  $("num").textContent = s.n;
+  $("zone").textContent = pointDict(s.point)?.endroit ?? s.point;
+  $("figureImg").src = window.EMBED_IMAGES ? window.EMBED_IMAGES[FIG[vue].image] : (CHEMINS.img + FIG[vue].image);
+  $("vueDos").style.display = vue === "dos" ? "" : "none";
+  const pt = coords(s.point, vue);
+  /* mains : celle qui bouge -> point de l'étape ; l'autre -> invariant, ou reste (note) */
+  const etatMains = {};
+  etatMains[s.main] = { point: s.point };
+  const autre = s.main === "gauche" ? "droite" : "gauche";
+  if (s.note && /reste/i.test(s.note)) etatMains[autre] = { point: dernierPoint[autre], cacheSiHorsVue: true };
+  else if (CAP.invariant) etatMains[autre] = { point: CAP.invariant.point };
+  /* changement de vue : les bras repartent posés (repos) pour éviter les grands vols */
+  if (montreEtape.derniereVue !== vue) { brasAuRepos(vue); montreEtape.derniereVue = vue; }
+  Object.entries(etatMains).forEach(([m, info]) => {
+    if (info.point && vueDe(info.point) === vue) {
+      poseMain(m, coords(info.point, vue), vue, info.point === "sommet_crane" && m === "droite");
+    } else { cacheMain(m); }
+    dernierPoint[m] = info.point;
+  });
+  /* gros-plan incrusté sur les étapes hautes : le corps principal reste ENTIER, le détail s'affiche dans le petit carré */
+  const gp = $("grosPlan");
+  if (vue === "face" && pt.y < 0.22) {
+    const kx = 2.6, r = kx * (H / W);
+    const px = Math.min(100, Math.max(0, 100 * (kx * pt.x - 0.5) / (kx - 1)));
+    const py = Math.min(100, Math.max(0, 100 * (r * Math.max(pt.y, 0.02) - 0.5) / (r - 1)));
+    gp.style.backgroundImage = "url(\"" + $("figureImg").src + "\")";
+    gp.style.backgroundSize = (kx * 100) + "% auto";
+    gp.style.backgroundPosition = px + "% " + py + "%";
+    gp.style.display = "block";
+  } else gp.style.display = "none";
+  const phraseMain = (m) => {
+    const info = etatMains[m];
+    if (!info?.point) return "—";
+    const visible = vueDe(info.point) === vue;
+    return pointDict(info.point).endroit + (visible ? "" : " (hors vue)");
+  };
+  $("fiche").innerHTML =
+    '<p class="droite"><b>Main droite :</b> ' + phraseMain("droite") + '</p>' +
+    '<p class="gauche"><b>Main gauche :</b> ' + phraseMain("gauche") + '</p>' +
+    (s.benefice ? '<p class="gauche"><b>Bénéfice :</b> ' + s.benefice + '</p>' : "");
+  restant = durees[etape];
+  tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+}
+/* ===== Rendu trois_d : personnage GLB de Claude + voix de Pierre ===== */
+function lueur(coul) {
+  const gp = document.getElementById("lueur");
+  if (!gp) return;
+  gp.style.background = coul ? "radial-gradient(circle at 50% 38%, " + coul + "55, transparent 65%)" : "none";
+}
+/* voix par étape : fichiers de la capsule (découpe atelier, sans réencodage) ; fichier absent = silence, le texte reste affiché */
+/* voix : chaque lecteur porte son etat (lisait / attend) ; tous les declenchements sont suivis et annulables ;
+   la reprise rejoue exactement ce qui etait en lecture, sans paroles orphelines apres Arreter */
+let vox = { audios: [], pend: [] };
+function stopVox() {
+  vox.pend.forEach(p => clearTimeout(p.id));
+  vox.pend = [];
+  vox.audios.forEach(a => { try { a.pause(); } catch (e) {} a.dataset.lisait = ""; a.dataset.attend = ""; });
+  vox.audios = [];
+}
+function joueVox(s) {
+  stopVox();
+  const base = PARAMS.get("voix") || ((CAP.voix && CAP.voix.dossier) ? "../" + CAP.voix.dossier : "../voix/");
+  (s.vox || []).forEach(v => {
+    const a = new Audio(base + v.fichier + ".mp3");
+    a.preload = "auto";
+    a.onerror = () => {};
+    vox.audios.push(a);
+    planifieVox(a, v.t || 0);
+  });
+}
+function planifieVox(a, delai) {
+  const echeance = Date.now() + delai * 1000;
+  const p = { id: 0, a, echeance };
+  p.id = setTimeout(() => {
+    vox.pend = vox.pend.filter(x => x !== p);
+    if (!enPause) a.play().catch(() => {});
+    else a.dataset.attend = "1";
+  }, delai * 1000);
+  vox.pend.push(p);
+}
+function pauseVox() {
+  vox.audios.forEach(a => { if (!a.paused && !a.ended) a.dataset.lisait = "1"; try { a.pause(); } catch (e) {} });
+}
+function repriseVox() {
+  /* delais non encore ecoules : re-armes sur leur temps restant, jamais rejoues depuis zero */
+  vox.pend.slice().forEach(p => {
+    clearTimeout(p.id);
+    const a = p.a;
+    p.id = setTimeout(() => {
+      vox.pend = vox.pend.filter(x => x !== p);
+      if (!enPause) a.play().catch(() => {});
+      else a.dataset.attend = "1";
+    }, Math.max(0, p.echeance - Date.now()));
+  });
+  vox.audios.forEach(a => {
+    if (a.dataset.lisait === "1") { a.dataset.lisait = "0"; a.play().catch(() => {}); }
+    else if (a.dataset.attend === "1") { a.dataset.attend = "0"; a.play().catch(() => {}); }
+  });
+}
+async function etapeTroisD(s) {
+  $("num").textContent = s.n;
+  $("zone").textContent = s.nom ?? "";
+  $("figureBox").style.display = "";
+  $("figureImg").style.display = "none";
+  $("grosPlan").style.display = "none";
+  $("vueDos").style.display = "none";
+  $("fiche").innerHTML =
+    '<p class="geste">' + (s.texte ?? "") + '</p>' +
+    (s.couleur ? '<p class="gauche"><span class="pastille" style="background:' + s.couleur + '"></span>' + (s.benefice ?? "") + '</p>' : (s.benefice ? '<p class="gauche">' + s.benefice + '</p>' : '')) +
+    '<p class="droite" id="note3d"></p>';
+  lueur(s.couleur);
+  const note = $("note3d");
+  if (window.MOTEUR_3D) {
+    const ok = await MOTEUR_3D.init();
+    const pose = ok ? await MOTEUR_3D.geste(s.pose) : false;
+    if (note) { if (!ok) note.textContent = "Personnage 3D introuvable : déroulé guidé au texte."; else if (!pose) note.textContent = "Pose « " + s.pose + " » encore à sculpter : personnage au repos."; }
+  } else if (note) note.textContent = "Rendu 3D non chargé (pas d'accès à la bibliothèque) : déroulé guidé au texte.";
+  joueVox(s);
+  restant = durees[etape];
+  $("chrono").textContent = fmt(restant);
+  clearInterval(timer); timer = setInterval(tick, 1000);
+}
+function tick() {
+  if (enPause) return;
+  restant--;
+  if (restant <= 0) { carillon(528); vibre(); return montreEtape(); }
+  $("chrono").textContent = fmt(restant);
+}
+function carillon(freq) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ctx = new AC();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.2);
+    o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 2.3);
+    setTimeout(() => ctx.close(), 2600);
+  } catch (e) {}
+}
+function vibre() { if (navigator.vibrate) navigator.vibrate([180, 120, 180]); }
+function debut() {
+  $("accueil").style.display = "none"; $("fin").style.display = "none";
+  $("seance").style.display = "flex"; etape = -1; enPause = false; dernierPoint = {};
+  montreEtape.derniereVue = null;
+  $("pause").textContent = "Pause";
+  if (CAP.rendu === "trois_d" && window.MOTEUR_3D) MOTEUR_3D.init();
+  montreEtape();
+}
+function fin() {
+  clearInterval(timer); stopVox(); lueur(null);
+  $("seance").style.display = "none"; $("fin").style.display = "flex";
+  $("finTxt").textContent = (CAP.titre ?? "La séance") + " est faite. Dites ce qui était bien ou gênant : la fiche passera d'EXPÉRIMENTATION à VALIDÉ quand vous le direz.";
+  carillon(528); carillon(784); vibre();
+}
+$("go").onclick = () => { if (controle().length === 0) debut(); };
+$("pause").onclick = () => {
+  enPause = !enPause;
+  /* pause standard : le mouvement en cours se fige et reprend sans saut */
+  if (enPause) { pauseDebut = Date.now(); pauseVox(); if (window.MOTEUR_3D) MOTEUR_3D.pause(); }
+  else if (pauseDebut) { ["droite", "gauche"].forEach(m => { if (mains[m].cible) mains[m].t0 += Date.now() - pauseDebut; }); repriseVox(); if (window.MOTEUR_3D) MOTEUR_3D.reprise(); pauseDebut = 0; }
+  $("pause").textContent = enPause ? "Reprendre" : "Pause";
+};
+$("stop").onclick = () => { clearInterval(timer); stopVox(); lueur(null); if (window.MOTEUR_3D) MOTEUR_3D.stop(); $("seance").style.display = "none"; $("accueil").style.display = "block"; };
+$("retour").onclick = () => { $("fin").style.display = "none"; $("accueil").style.display = "block"; };
+
+charge().then(() => { accueil(); afficheControle(); });
+</script>
+<script type="module">
+/* MOTEUR_3D — rendu « trois_d » du moteur unique : personnage GLB (Claude, licence CC0), clips en fondu 2,5 s,
+   vue de dos automatique pour la pose derrière le dos. Aucune donnée ici : tout vient de la capsule. */
+import * as THREE from "../libs/three.module.min.js";
+import { GLTFLoader } from "../libs/GLTFLoader.js";
+let scene, camera, renderer, mixer, pers, clips = {}, actuel = null, az = 0, azBut = 0;
+const ALIAS = { relache: "repos", passage_dos: "repos" };
+const clipDe = (nom) => clips[nom] || clips[ALIAS[nom]] || null;
+async function init() {
+  if (renderer) return true;
+  const cap = window.CAP;
+  if (!cap || !cap.personnage) return false;
+  const loader = new GLTFLoader();
+  const cands = [];
+  if (cap.personnage.fichiers) { cands.push(cap.personnage.fichiers.F, cap.personnage.fichiers.M); }
+  cands.push("personnage-femme.glb", "personnage-homme.glb");
+  let gltf = null;
+  for (const f of cands) {
+    if (!f) continue;
+    for (const p of ["../poc/", "../"]) { try { gltf = await loader.loadAsync(p + f); break; } catch (e) {} }
+    if (gltf) break;
+  }
+  if (!gltf) return false;
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1E1B3A);
+  camera = new THREE.PerspectiveCamera(34, 546 / 1351, 0.1, 20);
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  document.getElementById("zoomWrap").appendChild(renderer.domElement);
+  pers = gltf.scene;
+  scene.add(pers);
+  scene.add(new THREE.HemisphereLight(0xFCFAF6, 0x2A2650, 1.15));
+  const dir = new THREE.DirectionalLight(0xE8C547, 1.1);
+  dir.position.set(1.5, 2.6, 2.6);
+  scene.add(dir);
+  mixer = new THREE.AnimationMixer(pers);
+  (gltf.animations || []).forEach(a => { clips[a.name] = a; });
+  await geste("repos");
+  taille();
+  window.addEventListener("resize", taille);
+  boucle();
+  return true;
+}
+function taille() {
+  const b = document.getElementById("figureBox").getBoundingClientRect();
+  if (!b.width || !renderer) return;
+  camera.aspect = b.width / b.height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(b.width, b.height);
+}
+function geste(nom) {
+  return new Promise((res) => {
+    const c = clipDe(nom);
+    if (!mixer || !c) { res(false); return; }
+    const b = mixer.clipAction(c);
+    if (b === actuel) { res(true); return; }
+    b.reset().setEffectiveWeight(1).play();
+    if (actuel) { b.time = actuel.time; actuel.crossFadeTo(b, 2.5, false); }
+    actuel = b;
+    azBut = (nom === "s7" || nom === "passage_dos") ? Math.PI : 0;
+    res(true);
+  });
+}
+function boucle() {
+  az += (azBut - az) * 0.05;
+  const d = 3.2;
+  camera.position.set(Math.sin(az) * d, 1.05, Math.cos(az) * d);
+  camera.lookAt(0, 0.98, 0);
+  if (mixer) mixer.update(1 / 60);
+  renderer.render(scene, camera);
+  requestAnimationFrame(boucle);
+}
+window.MOTEUR_3D = {
+  init,
+  geste,
+  pause: () => { if (mixer) mixer.timeScale = 0; },
+  reprise: () => { if (mixer) mixer.timeScale = 1; },
+  stop: () => { azBut = 0; geste("repos"); }
+};
+</script>
+</body>
+</html>

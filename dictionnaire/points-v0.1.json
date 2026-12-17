@@ -1,0 +1,546 @@
+{
+  "schema": "dictionnaire-points-v0.1",
+  "revision": "v0.5 — les 21 points reliés à la carte (champ endroit, noms exacts de carte-corps/endroits.json) ; identifiant bout_nez unifié",
+  "date": "2026-12-15",
+  "auteur": "Mistral",
+  "statut": "PROPOSITION",
+  "regles": "1) Un point = un nom, une région anatomique standard, une description en une ligne, sa source (capsule). 2) AUCUNE coordonnée n'est inventée : la localisation fine viendra de la carte du corps de référence empruntée (body-muscles / Open-Muscle-Map / etal-bodymap — licences à vérifier par Claude, choix avec lui). 3) Toute position publiée doit être validée visuellement par Pierre sur les figures d'origine. 4) Un point inconnu dans une capsule = capsule refusée. 5) Versionné, jamais de changement silencieux.\n6) Les doigts (tenir_doigt) sont des points du dictionnaire, main par main (pouce, index, majeur, annulaire, auriculaire, × gauche/droite) ; à l'écran, ils sont portés par le picto doigt (EF3), pas par la carte du corps (les mains y sont trop petites).",
+  "nombre_de_points": 43,
+  "points": [
+    {
+      "id": "sommet_crane",
+      "region": "tête",
+      "description": "point le plus haut du crâne, main à plat",
+      "sources": "EX0144 (Burmeister, Hauptzentralstrom, liv. 1, p. 15-17)",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "entre_sourcils",
+      "region": "visage",
+      "description": "milieu du front, entre les deux sourcils",
+      "sources": "EX0144",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "front_20_gauche",
+      "region": "visage",
+      "description": "côté gauche du front, au-dessus de l'arcade",
+      "sources": "EX0146 (zone 20)",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "front_20_droite",
+      "region": "visage",
+      "description": "côté droit du front, au-dessus de l'arcade",
+      "sources": "EX0146 (zone 20)",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "bout_nez",
+      "region": "visage",
+      "description": "extrémité du nez",
+      "sources": "EX0144",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "pommette_gauche_21",
+      "region": "visage",
+      "description": "pommette gauche, sous l'os de la joue",
+      "sources": "EX0155 (zone 21)",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "base_crane_gauche",
+      "region": "arrière de la tête",
+      "description": "côté gauche, à la base du crâne",
+      "sources": "EX0145, EX0146, EX0147, EX0151, EX0154, EX0157",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "base_crane_droite",
+      "region": "arrière de la tête",
+      "description": "côté droit, à la base du crâne",
+      "sources": "EX0145, EX0146, EX0147, EX0151, EX0154, EX0157",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "base_crane_droite_4",
+      "region": "arrière de la tête",
+      "description": "côté droit, base du crâne, zone 4",
+      "sources": "EX0155",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "nuque_12",
+      "region": "nuque",
+      "description": "milieu de la nuque, jonction tête-cou",
+      "sources": "EX0150 (zone 12)",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "nuque_gauche_12",
+      "region": "nuque",
+      "description": "côté gauche de la nuque",
+      "sources": "EX0150 (zone 12)",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "nuque_droite_12",
+      "region": "nuque",
+      "description": "côté droit de la nuque",
+      "sources": "EX0150 (zone 12)",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "clavicule_milieu_gauche",
+      "region": "poitrine haute",
+      "description": "au-dessus du milieu de la clavicule gauche",
+      "sources": "EX0153",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "clavicule_milieu_droite",
+      "region": "poitrine haute",
+      "description": "au-dessus du milieu de la clavicule droite",
+      "sources": "EX0153",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "sternum_milieu",
+      "region": "poitrine",
+      "description": "à plat au milieu du sternum",
+      "sources": "EX0144",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "sternum_fin",
+      "region": "poitrine",
+      "description": "extrémité inférieure du sternum",
+      "sources": "EX0144",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "epaule_3",
+      "region": "épaule",
+      "description": "haut de l'épaule, zone 3",
+      "sources": "EX0147, EX0152, EX0156",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "epaule_11",
+      "region": "épaule",
+      "description": "haut de l'épaule, zone 11",
+      "sources": "EX0145, EX0149, EX0150, EX0151, EX0154, EX0155",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "epaule_11_3",
+      "region": "épaule",
+      "description": "haut de l'épaule, zones 11 et 3 ensemble",
+      "sources": "EX0148",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "haut_bras_un_19",
+      "region": "bras",
+      "description": "face interne du haut du bras, zone 19",
+      "sources": "EX0148",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "haut_bras_gauche_19",
+      "region": "bras",
+      "description": "face interne du haut du bras gauche, zone 19",
+      "sources": "EX0147, EX0148, EX0149",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "haut_bras_droit_19",
+      "region": "bras",
+      "description": "face interne du haut du bras droit, zone 19",
+      "sources": "EX0147, EX0148, EX0149, EX0153, EX0157",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "coude_gauche_19",
+      "region": "bras",
+      "description": "face interne du coude gauche, zone 19",
+      "sources": "EX0152, EX0156",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "coude_droit_19",
+      "region": "bras",
+      "description": "face interne du coude droit, zone 19",
+      "sources": "EX0152, EX0156",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "thenar_gauche_18",
+      "region": "main",
+      "description": "éminence thénar de la main gauche, zone 18",
+      "sources": "EX0154",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "thenar_droit_18",
+      "region": "main",
+      "description": "éminence thénar de la main droite, zone 18",
+      "sources": "EX0154",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "aine_gauche",
+      "region": "bassin",
+      "description": "plis de l'aine gauche",
+      "sources": "EX0145, EX0149, EX0151",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "aine_droite",
+      "region": "bassin",
+      "description": "plis de l'aine droite",
+      "sources": "EX0145, EX0149, EX0151",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "aine_15",
+      "region": "bassin",
+      "description": "aine, zone 15",
+      "sources": "EX0147, EX0152, EX0155, EX0156",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "pubis",
+      "region": "bassin",
+      "description": "à plat au-dessus du pubis",
+      "sources": "EX0144, EX0157",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "crete_bassin_2",
+      "region": "bassin",
+      "description": "le long de la crête iliaque, zone 2",
+      "sources": "EX0154",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "hanche_gauche_2",
+      "region": "bassin",
+      "description": "hanche gauche, zone 2",
+      "sources": "EX0155",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "hanche_droite_2",
+      "region": "bassin",
+      "description": "hanche droite, zone 2",
+      "sources": "EX0155",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "cuisse_interne_gauche_1",
+      "region": "jambe",
+      "description": "face interne de la cuisse gauche, en haut, zone 1",
+      "sources": "EX0152, EX0153, EX0156, EX0157",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "cuisse_interne_droite_1",
+      "region": "jambe",
+      "description": "face interne de la cuisse droite, en haut, zone 1",
+      "sources": "EX0153",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "cuisse_interne_opposee_haute_1",
+      "region": "jambe",
+      "description": "face interne de la cuisse opposée, en haut, zone 1 (croiser les mains)",
+      "sources": "EX0148",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "coccyx",
+      "region": "bassin",
+      "description": "extrémité basse de la colonne, coccyx",
+      "sources": "EX0144, EX0150, EX0157",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "doigt_pouce",
+      "region": "main",
+      "description": "Tenir le doigt pouce (étape tenir_doigt), pouls perçu ou 120 s",
+      "sources": "EX0145, EX0148, EX0151, EX0152, EX0153",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "doigt_index",
+      "region": "main",
+      "description": "Tenir le doigt index (étape tenir_doigt), pouls perçu ou 120 s",
+      "sources": "EX0149, EX0150, EX0156",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "doigt_majeur",
+      "region": "main",
+      "description": "Tenir le doigt majeur (étape tenir_doigt), pouls perçu ou 120 s",
+      "sources": "EX0146, EX0147, EX0157",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "doigt_annulaire",
+      "region": "main",
+      "description": "Tenir le doigt annulaire (étape tenir_doigt), pouls perçu ou 120 s",
+      "sources": "EX0154",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "doigt_annulaire_et_auriculaire",
+      "region": "main",
+      "description": "Tenir le doigt annulaire et auriculaire (étape tenir_doigt), pouls perçu ou 120 s",
+      "sources": "EX0155",
+      "statut": "PROPOSITION"
+    },
+    {
+      "id": "doigt_tous_chaque_main",
+      "region": "main",
+      "description": "Chaque doigt existe pour chaque main (gauche puis droite selon les capsules : main gauche puis droite)",
+      "sources": "toutes les capsules EX0144-EX0157 (tenir_doigt)",
+      "statut": "PROPOSITION"
+    }
+  ],
+  "points_des_fiches": [
+    {
+      "id": "sommet_crane",
+      "nom_fr": "sommet du crâne",
+      "verrou": null,
+      "sources": "EX0144",
+      "endroit": "Sommet du crâne"
+    },
+    {
+      "id": "entre_sourcils",
+      "nom_fr": "entre les sourcils",
+      "verrou": null,
+      "sources": "EX0144",
+      "endroit": "Entre les sourcils"
+    },
+    {
+      "id": "bout_nez",
+      "nom_fr": "pointe du nez",
+      "verrou": null,
+      "sources": "EX0144",
+      "endroit": "Bout du nez"
+    },
+    {
+      "id": "front_20",
+      "nom_fr": "front (verrou 20)",
+      "verrou": "20",
+      "sources": "EX0146",
+      "endroit": "Front"
+    },
+    {
+      "id": "joue_21",
+      "nom_fr": "joue, sous l'os, aligné avec la pupille (verrou 21)",
+      "verrou": "21",
+      "sources": "EX0155",
+      "endroit": "Pommette"
+    },
+    {
+      "id": "base_crane_4",
+      "nom_fr": "base du crâne, les deux côtés (verrou 4)",
+      "verrou": "4",
+      "sources": "EX0145-147, 150-151, 154-155, 157",
+      "endroit": "Base du crâne"
+    },
+    {
+      "id": "nuque_12",
+      "nom_fr": "nuque, les deux côtés (verrou 12)",
+      "verrou": "12",
+      "sources": "EX0150",
+      "endroit": "Bas de la nuque"
+    },
+    {
+      "id": "clavicule",
+      "nom_fr": "milieu des clavicules, droite et gauche",
+      "verrou": null,
+      "sources": "EX0153",
+      "endroit": "Clavicule"
+    },
+    {
+      "id": "epaule_11",
+      "nom_fr": "épaule (verrou 11)",
+      "verrou": "11",
+      "sources": "EX0145, 148-151, 155",
+      "endroit": "Haut de l'épaule"
+    },
+    {
+      "id": "epaule_3",
+      "nom_fr": "épaule (verrou 3)",
+      "verrou": "3",
+      "sources": "EX0147, 152, 156",
+      "endroit": "Épaule, verrou 3"
+    },
+    {
+      "id": "haut_bras_19",
+      "nom_fr": "haut du bras, face interne (verrou HAUT 19)",
+      "verrou": "19",
+      "sources": "EX0147-149, 153",
+      "endroit": "Haut du bras, dedans"
+    },
+    {
+      "id": "coude_19",
+      "nom_fr": "coude, les deux côtés (verrou 19)",
+      "verrou": "19",
+      "sources": "EX0152, 156",
+      "endroit": "Coude, dedans"
+    },
+    {
+      "id": "thenar_18",
+      "nom_fr": "éminence du pouce, les deux mains (verrou 18)",
+      "verrou": "18",
+      "sources": "EX0154",
+      "endroit": "Base du pouce"
+    },
+    {
+      "id": "sternum_milieu",
+      "nom_fr": "milieu du sternum",
+      "verrou": null,
+      "sources": "EX0144",
+      "endroit": "Milieu du sternum"
+    },
+    {
+      "id": "sternum_fin",
+      "nom_fr": "bas du sternum",
+      "verrou": null,
+      "sources": "EX0144",
+      "endroit": "Bas du sternum"
+    },
+    {
+      "id": "pubis",
+      "nom_fr": "os pubien",
+      "verrou": null,
+      "sources": "EX0144, 157",
+      "endroit": "Pubis"
+    },
+    {
+      "id": "aine_15",
+      "nom_fr": "aine / pli de l'aine (verrou 15)",
+      "verrou": "15",
+      "sources": "EX0145, 147, 149, 151-152, 155-156",
+      "endroit": "Pli de l'aine"
+    },
+    {
+      "id": "crete_bassin_2",
+      "nom_fr": "au-dessus de la crête iliaque (verrou 2)",
+      "verrou": "2",
+      "sources": "EX0154",
+      "endroit": "Crête du bassin"
+    },
+    {
+      "id": "hanches_2",
+      "nom_fr": "les deux hanches (verrou 2)",
+      "verrou": "2",
+      "sources": "EX0155",
+      "endroit": "Hanche"
+    },
+    {
+      "id": "cuisse_interne_1",
+      "nom_fr": "face interne de la cuisse, en haut (verrou HAUT 1)",
+      "verrou": "1",
+      "sources": "EX0148, 152-153, 156-157",
+      "endroit": "Cuisse, dedans, en haut"
+    },
+    {
+      "id": "coccyx",
+      "nom_fr": "coccyx",
+      "verrou": null,
+      "sources": "EX0144, 150, 157",
+      "endroit": "Coccyx"
+    }
+  ],
+  "zones_standard": [
+    {
+      "id": "cou",
+      "nom_fr": "cou"
+    },
+    {
+      "id": "poitrine",
+      "nom_fr": "poitrine"
+    },
+    {
+      "id": "ventre",
+      "nom_fr": "ventre"
+    },
+    {
+      "id": "haut_bras",
+      "nom_fr": "haut du bras"
+    },
+    {
+      "id": "coude",
+      "nom_fr": "coude"
+    },
+    {
+      "id": "avant_bras",
+      "nom_fr": "avant-bras"
+    },
+    {
+      "id": "main",
+      "nom_fr": "main (picto doigt pour doigts et éminences)"
+    },
+    {
+      "id": "cuisse_avant",
+      "nom_fr": "cuisse (avant)"
+    },
+    {
+      "id": "genou",
+      "nom_fr": "genou"
+    },
+    {
+      "id": "tibia",
+      "nom_fr": "tibia (face de la jambe)"
+    },
+    {
+      "id": "pied",
+      "nom_fr": "pied (picto pour orteils)"
+    },
+    {
+      "id": "dos_haut",
+      "nom_fr": "haut du dos"
+    },
+    {
+      "id": "dos",
+      "nom_fr": "dos / lombaires"
+    },
+    {
+      "id": "dos_bras",
+      "nom_fr": "dos du bras"
+    },
+    {
+      "id": "fessier",
+      "nom_fr": "fessier"
+    },
+    {
+      "id": "ischios",
+      "nom_fr": "ischio-jambiers (arrière de cuisse)"
+    },
+    {
+      "id": "creux_genou",
+      "nom_fr": "creux du genou"
+    },
+    {
+      "id": "mollet",
+      "nom_fr": "mollet"
+    },
+    {
+      "id": "tendon_achille",
+      "nom_fr": "tendon d'Achille"
+    }
+  ],
+  "remarques": [
+    "Précisions gagnées sur les originaux (15/12) : verrou 21 = sous l'os de la joue, dans l'alignement de la pupille (EX0155) ; verrou 2 = au-dessus de la crête iliaque (EX0154).",
+    "Aucune coordonnée dans ce fichier : les positions vivent dans le canvas de relecture et sur la carte de référence retenue ; Pierre valide visuellement sur les figures d'origine.",
+    "Anti-clone : les newsletters restent dans le Drive, citées, jamais recopiées.",
+    "Identifiant unifié : pointe_nez renommé bout_nez (15/12 soir, demande de Claude) — un seul identifiant par point dans tout le dictionnaire.",
+    "EX0144 vérifiée contre l'original (livre 1, p. 15-17) le 15/12 au soir : ordre, mains, côtés, bénéfices conformes ; durée en fourchette 2-5 min ou jusqu'au pouls rythmé."
+  ]
+}
