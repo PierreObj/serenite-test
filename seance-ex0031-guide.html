@@ -17,7 +17,7 @@ h1{font:700 calc(34px*min(var(--z),1.25))/1.1 "Cormorant Garamond",Georgia,serif
 #haut{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 24px 0;position:relative;z-index:3}#haut p{font-weight:600;color:var(--doux);white-space:nowrap;font-size:18px}
 #scene{flex:1 1 0;min-height:150px;position:relative}#scene canvas{position:absolute;inset:0}
 #scene canvas.libre{touch-action:none;cursor:grab}
-#man,#ann{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;pointer-events:none;overflow:visible}#man{transition:opacity .8s}#ann{z-index:2}
+#man,#ann{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;pointer-events:none;overflow:visible}#man{transition:opacity .8s;z-index:1}#ann{z-index:2}
 #photo{position:absolute;inset:auto 0 0;margin:auto;height:96%;max-width:100%;object-fit:contain;object-position:bottom}
 #sec{position:absolute;right:20px;top:12px;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;z-index:3}
 #vues{position:absolute;left:24px;right:24px;bottom:14px;display:flex;gap:8px;z-index:3}#vues button{flex:1;min-height:50px;font-size:17px;background:var(--feu)}
@@ -57,10 +57,14 @@ const C=[
  {nom:'Plexus solaire',clip:'plexus',k:'#F6D13A',f:'#A87400',t:'#7D5600',n:10,coul:'jaune',de:'du plexus solaire',place:'Mains jointes entre le plexus et le nombril, un peu écartées du corps.',a:[4.6,'52_place_plexus'],pv:[[1.5,'50_norme_plexus']],rv:[.3,'21_relache_b']},
  {nom:'Sacré',clip:'sacre',k:'#FF9838',f:'#C25600',t:'#9A4400',n:6,coul:'orange',de:'sacré',place:'Mains jointes devant le bas du ventre, deux doigts sous le nombril.',a:[8.6,'62_place_sacre'],pv:[[1.5,'60_norme_sacre']],rv:[.3,'31_relache_c']},
  {nom:'Racine',clip:'racine',k:'#F0483F',f:'#CC2E26',t:'#AE241D',n:4,coul:'rouge',de:'racine',dos:1,place:'Mains jointes derrière le dos, le plus bas possible. Si c’est inconfortable, fais-le devant.',a:[10.4,'72_place_racine'],pv:[[1.5,'70_norme_racine']],rv:[.3,'71_relache_d']}];
-/* temps : type, centre, durée, voix */
-const S=[{q:'debut',d:21,v:[[2,'03_reancrage'],[18.5,'01_debut']],c:-1},{q:'place',d:9,v:[],c:0}];
-C.forEach((c,i)=>{S.push({q:'maintien',d:15,v:c.pv,c:i});const s=C[i+1];if(s){S.push({q:'relache',d:s.a[0],v:[c.rv],c:i});S.push({q:'place',d:15-s.a[0],v:[[0,s.a[1]]],c:i+1})}else S.push({q:'relache',d:15,v:[c.rv],c:i})});
-S.push({q:'retour',d:45,v:[],c:-1});
+/* ===== déroulé : capsule EX0031 v2 (prise de Pierre du 17/12, textes mot pour mot, durées calées sur la voix) ===== */
+const VOIX='voix-ex0031/v2/';let S=[];
+const capsule=fetch('capsules/EX0031.json').then(r=>r.json()).then(k=>{S=k.etapes.map((e,n)=>{const c=/^s[1-7]$/.test(e.pose)?+e.pose[1]-1:-1;
+ const q=c>=0?'maintien':e.primitive==='transition'?'transition':n===k.etapes.length-1?'retour':e.pose==='relache'?'relache':'debut';
+ return{q,c,d:e.duree_s,v:(e.vox||[]).map(x=>[x.t,x.fichier]),nom:e.nom,texte:e.texte,pose:e.pose}});
+ for(let n=0;n<S.length;n++)if(S[n].q==='transition'&&S[n+1]&&S[n+1].c>=0)S[n].c=S[n+1].c;else if(S[n].c<0&&S[n].q!=='debut'&&S[n].q!=='retour'){for(let m=n-1;m>=0;m--)if(S[m].c>=0){S[n].c=S[m].c;break}}
+ [...new Set(S.flatMap(s=>s.v.map(v=>v[1])))].forEach(n=>fetch(VOIX+n+'.mp3').then(r=>r.ok?r.blob():Promise.reject()).then(b=>sons[n]=URL.createObjectURL(b)).catch(()=>{}));
+ E.duree=Math.round(S.reduce((a,s)=>a+s.d,0)/60);if(E.vue==='avant')ecran()});
 const $=i=>document.getElementById(i),doc=document.documentElement;
 const ico={lire:'<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',pause:'<path d="M8 6v12M16 6v12" stroke-width="4.5"/>',regl:'<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2.4"/><circle cx="9" cy="16" r="2.4"/>',prec:'<path d="M15 5l-7 7 7 7"/>',suiv:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',temps:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',corps:'<circle cx="12" cy="5" r="2.4"/><path d="M12 8v7M8 10.5h8M9.5 20.5L12 15l2.5 5.5"/>',soin:'<path d="M12 4l8.5 15h-17z"/><path d="M12 10v4M12 16.6v.2"/>',voix:'<path d="M4 10v4h3.5L12 18V6L7.5 10z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/>'},I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ico[n]}</svg>`;
 /* ===== réglages gardés sur cet appareil ===== */
@@ -70,39 +74,38 @@ function applique(){doc.style.setProperty('--z',pref.taille);if(pref.fond==='nui
 /* ===== état ===== */
 const E={vue:'avant',i:0,t:0,pause:false,joue:new Set(),cam:null,charge:0,pret:false,echec:false};window.E=E;
 const voix=new Audio();voix.preload='auto';const sons={};
-[...new Set(S.flatMap(s=>s.v.map(v=>v[1])))].forEach(n=>fetch('voix-ex0031/'+n+'.mp3').then(r=>r.ok?r.blob():Promise.reject()).then(b=>sons[n]=URL.createObjectURL(b)).catch(()=>{}));
-function dis(n){voix.src=sons[n]||'voix-ex0031/'+n+'.mp3';voix.muted=!pref.voix;voix.play().catch(()=>{})}
+function dis(n){voix.src=sons[n]||VOIX+n+'.mp3';voix.muted=!pref.voix;voix.play().catch(()=>{})}
 function tais(){voix.pause();voix.removeAttribute('src')}
 let repren=false;
-const cs=()=>C[S[E.i].c]||null;
-function couleurs(){const c=E.vue==='seance'?cs():null,n=pref.fond==='nuit';doc.style.setProperty('--k',c?(n?c.k:c.f):(n?'#8E7FE0':'#B8652F'));doc.style.setProperty('--kt',c?(n?c.k:c.t):(n?'#E8C547':'#5B4A66'));mandala(c?c.n:12)}
-function mandala(n){let h='';for(let i=0;i<n;i++){const w=n===2?.62:Math.min(.5,3.1/n);h+=`<path d="M0 -42C${100*w} -62 ${80*w} -86 0 -100C${-80*w} -86 ${-100*w} -62 0 -42Z" transform="rotate(${n===2?90+i*180:i*360/n})"/>`}$('man').innerHTML=`<g fill="var(--k)" fill-opacity=".2" stroke="var(--k)" stroke-width="1.2" opacity=".75">${h}<circle r="42"/></g>`}
+const cs=()=>S[E.i]&&C[S[E.i].c]||null;
+function couleurs(){const c=E.vue==='seance'?cs():null,n=pref.fond==='nuit';doc.style.setProperty('--k',c?(n?c.k:c.f):(n?'#8E7FE0':'#B8652F'));doc.style.setProperty('--m',c?c.k:(n?'#8E7FE0':'#B8652F'));doc.style.setProperty('--kt',c?(n?c.k:c.t):(n?'#E8C547':'#5B4A66'));mandala(c?c.n:12)}
+function mandala(n){let h='';for(let i=0;i<n;i++){const w=n===2?.62:Math.min(.5,3.1/n);h+=`<path d="M0 -42C${100*w} -62 ${80*w} -86 0 -100C${-80*w} -86 ${-100*w} -62 0 -42Z" transform="rotate(${n===2?90+i*180:i*360/n})"/>`}$('man').innerHTML=`<g fill="var(--m)" stroke="var(--m)"><g fill-opacity=".78" stroke-width="2.4">${h}</g><circle r="42" fill="none" stroke-width="3"/></g>`}
 const Q=2*Math.PI*54;$('ann').innerHTML=`<g fill="none" stroke-width="6"><circle r="54" stroke="var(--piste)" stroke-opacity=".8"/><circle id="arc" r="54" stroke="var(--k)" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="0 999"/></g>`;
 const bt=(l,f,c='',ic='',av=true)=>{const b=document.createElement('button');b.className=c;b.innerHTML=av?(ic?I(ic):'')+`<span>${l}</span>`:`<span>${l}</span>`+I(ic);b.onclick=f;return b},rg=(...b)=>{const d=document.createElement('div');d.className='r';d.append(...b);return d};
 const actions=(...b)=>{$('act').replaceChildren(...b);$('act').style.cssText='display:grid;gap:8px'};
 /* ===== écrans ===== */
 function ecran(){const v=E.vue,s=S[E.i],c=cs();$('haut').hidden=v!=='seance';$('ann').style.display='none';$('bar').hidden=v!=='charge';$('vues').hidden=true;$('sec').hidden=true;
  $('photo').hidden=!(v==='avant'&&!E.montre||E.echec);
- if(v==='avant'){$('txt').innerHTML=`<h1>Sept contre-pressions</h1><p style="font-size:1.15em">Faire redescendre la pression, du haut vers le bas.</p><ul id="liste"><li>${I('temps')}<span>Environ 5 minutes</span></li><li>${I('voix')}<span>Avec la voix de Pierre</span></li><li>${I('corps')}<span>Debout, les pieds bien au sol</span></li><li>${I('soin')}<span>Arrête si tu as mal aux épaules ou aux poignets. Si la tête tourne, ralentis et assieds-toi.</span></li></ul><p id="cred">Démo, phase de test. Visages adaptés de <a href="https://studio.blender.org/characters/">Blender Studio</a>, modifiés, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>`;actions(rg(bt('Commencer',commence,'g p','lire'),bt('Réglages',reglages,'g','regl')),bt('Autres séances',()=>location.href='./index.html','l'))}
+ if(v==='avant'){$('txt').innerHTML=`<h1>Sept contre-pressions</h1><p style="font-size:1.15em">Faire redescendre la pression, du haut vers le bas.</p><ul id="liste"><li>${I('temps')}<span>Environ ${E.duree||11} minutes</span></li><li>${I('voix')}<span>Avec la voix de Pierre</span></li><li>${I('corps')}<span>Debout, les pieds bien au sol</span></li><li>${I('soin')}<span>Arrête si tu as mal aux épaules ou aux poignets. Si la tête tourne, ralentis et assieds-toi.</span></li></ul><p id="cred">Démo, phase de test. Visages adaptés de <a href="https://studio.blender.org/characters/">Blender Studio</a>, modifiés, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>`;actions(rg(bt('Commencer',commence,'g p','lire'),bt('Réglages',reglages,'g','regl')),bt('Autres séances',()=>location.href='./index.html','l'))}
  if(v==='charge'){$('txt').innerHTML='<h1>La séance se prépare</h1><p style="font-size:1.15em">Installe-toi, les pieds bien au sol, les épaules relâchées.</p>';actions(rg(bt('Quitter',quitte,'g'),bt('Réglages',reglages,'g','regl')))}
- if(v==='fin'){$('txt').innerHTML='<h1>La séance est terminée</h1><p style="font-size:1.2em">Reprends pied ici, dans l’espace qui t’entoure. Tu peux poser ton téléphone.</p>';actions(bt('Terminer',quitte,'g p'),bt('Revoir un geste',()=>{E.vue='seance';E.i=2;E.t=0;E.pause=true;E.cam='Face';entre(false);ecran()},'l'))}
+ if(v==='fin'){$('txt').innerHTML='<h1>La séance est terminée</h1><p style="font-size:1.2em">Reprends pied ici, dans l’espace qui t’entoure. Tu peux poser ton téléphone.</p>';actions(bt('Terminer',quitte,'g p'),bt('Revoir un geste',()=>{E.vue='seance';E.i=S.findIndex(x=>x.q==='maintien');E.t=0;E.pause=true;E.cam='Face';entre(false);ecran()},'l'))}
  if(v==='seance'){
-  $('nom').textContent=E.pause?'En pause':s.q==='debut'?'On s’installe':s.q==='retour'?'Retour':s.q==='relache'?'On relâche':c.nom;$('ou').textContent=c?`Centre ${s.c+1} sur 7`:'';
-  if(E.pause){const L=c&&(s.q!=='relache')?`<p id="aide">${c.nom} : ${c.place}</p>`:'';$('txt').innerHTML=`<p id="dit" style="font-size:calc(22px*var(--z))">Prends ton temps.${pref.taille>1.3?'':' La voix, le geste et le cercle t’attendent.'}</p>${L}`;
+  $('nom').textContent=E.pause?'En pause':s.q==='debut'?'On s’installe':s.q==='retour'?'Retour':s.q==='relache'?'On relâche':c.nom;$('ou').textContent=c&&s.q!=='debut'?`Centre ${s.c+1} sur 7`:'';
+  if(E.pause){const L=c&&(s.q==='maintien')?`<p id="aide">${c.nom} : ${c.place}</p>`:'';$('txt').innerHTML=`<p id="dit" style="font-size:calc(22px*var(--z))">Prends ton temps.${pref.taille>1.3?'':' La voix, le geste et le cercle t’attendent.'}</p>${L}`;
    actions(rg(bt('Précédent',()=>saute(-1),'','prec'),bt('Suivant',()=>saute(1),'','suiv',false)),bt('Quitter la séance',quitte,'l'),rg(bt('Reprendre',bascule,'g p','lire'),bt('Réglages',reglages,'g','regl')));
    $('vues').hidden=E.echec;const l=['Face','Côté','Mains'];if(c&&c.dos)l.push('Dos');$('vues').replaceChildren(...l.map(n=>{const b=bt(n,()=>{E.cam=n;ecran()});b.setAttribute('aria-pressed',E.cam===n);return b}))}
-  else{const T={debut:['Installation','','Pieds au sol, bassin légèrement rentré, regard droit devant. Respire normalement par le nez.',''],place:['Place tes mains','',c&&c.place,''],maintien:['Contre-pression','15 secondes','Presse doucement tes paumes l’une contre l’autre.',c&&`Visualise la couleur ${c.coul}. « Norme pour le chakra ${c.de}. »`],relache:['Relâché','',R,''],retour:['Retour','45 secondes','Marche sur place, respire naturellement. Remarque comment tu te sens.','']}[s.q];
-   $('txt').innerHTML=`<p id="phase"><b>${T[0]}</b>${T[1]?' · '+T[1]:''}</p><p id="dit">${T[2]}</p>${T[3]?`<p id="aide">${T[3]}</p>`:''}`;$('txt').scrollTop=0;
+  else{const lg=s.texte.length>220;
+   $('txt').innerHTML=`<p id="phase"><b>${s.nom}</b>${c&&s.q==='maintien'?' · Centre '+(s.c+1)+' sur 7':''}</p><p id="dit"${lg?' style="font-size:calc(21px*var(--z))"':''}>${s.texte}</p>`;$('txt').scrollTop=0;
    actions(rg(bt('Pause',bascule,'g p','pause'),bt('Réglages',reglages,'g','regl')))}
   if(E.echec)$('man').style.display='none',$('photo').src='seance-ex0031-coeur.webp',$('photo').alt='Image fixe du guide',$('txt').insertAdjacentHTML('afterbegin','<p style="color:var(--doux)">L’animation ne s’affiche pas ici. La voix et le texte te guident.</p>')}
  couleurs()}
-function entre(parle=true){const s=S[E.i];E.joue.clear();if(!parle)s.v.forEach((_,k)=>E.joue.add(k));const c=cs();window.G&&G.geste(s.q==='debut'?'repos':s.q==='relache'||s.q==='retour'?'relache':c.clip);if(!E.pause)E.cam=null}
+function entre(parle=true){const s=S[E.i];E.joue.clear();if(!parle)s.v.forEach((_,k)=>E.joue.add(k));const c=cs();window.G&&G.geste(s.q==='debut'?'repos':s.q==='transition'?(S[E.i+1]&&S[E.i+1].q==='maintien'?C[S[E.i+1].c].clip:'relache'):s.q==='relache'||s.q==='retour'?'relache':c.clip);if(!E.pause)E.cam=null}
 function va(i){E.i=i;E.t=0;tais();repren=false;entre();ecran()}
-function commence(){voix.src=sons['03_reancrage']||'voix-ex0031/03_reancrage.mp3';voix.muted=true;voix.play().then(()=>{if(E.vue!=='seance'||!E.joue.size){voix.pause();voix.muted=!pref.voix}}).catch(()=>{});
+async function commence(){await capsule;const p0=S[0].v[0][1];voix.src=sons[p0]||VOIX+p0+'.mp3';voix.muted=true;voix.play().then(()=>{if(E.vue!=='seance'||!E.joue.size){voix.pause();voix.muted=!pref.voix}}).catch(()=>{});
  E.pause=false;veille();if(!E.pret&&!E.echec){E.vue='charge';ecran();return}E.vue='seance';va(0)}
 function bascule(){E.pause=!E.pause;if(E.pause){repren=!voix.paused&&!voix.ended;voix.pause();E.cam=S[E.i].c>=0&&C[S[E.i].c].dos&&S[E.i].q!=='relache'?'Dos':'Face'}else{E.cam=null;if(repren)voix.play().catch(()=>{});repren=false}ecran()}
 /* on saute de centre en centre, en repartant du placement */
-function saute(d){const s=S[E.i],arr=[0,...C.map((_,k)=>S.findIndex(x=>x.q==='place'&&x.c===k)),S.length-1];let p=0;arr.forEach((a,k)=>{if(a<=E.i)p=k});p=Math.max(0,Math.min(arr.length-1,p+d));E.i=arr[p];E.t=0;tais();repren=false;entre();E.cam=S[E.i].c===6?'Dos':'Face';ecran()}
+function saute(d){const s=S[E.i],arr=[0,...C.map((_,k)=>S.findIndex(x=>x.q==='maintien'&&x.c===k)),S.length-1];let p=0;arr.forEach((a,k)=>{if(a<=E.i)p=k});p=Math.max(0,Math.min(arr.length-1,p+d));E.i=arr[p];E.t=0;tais();repren=false;entre();E.cam=S[E.i].c===6?'Dos':'Face';ecran()}
 function quitte(){tais();E.vue='avant';E.pause=false;E.i=0;E.t=0;E.cam=null;try{verrou&&verrou.release()}catch(e){}verrou=null;window.G&&G.geste('repos');ecran()}
 let verrou=null;async function veille(){try{verrou=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&E.vue==='seance'&&!E.pause)bascule()});
@@ -116,9 +119,9 @@ function reglages(){if($('reg').hidden){avait=E.vue==='seance'&&!E.pause;if(avai
 function ferme(){$('reg').hidden=true;if(avait&&E.pause)bascule();avait=false;ecran()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reg').hidden)ferme()});
 /* ===== horloge unique : la pause fige tout ===== */
-function avance(d){if(E.vue!=='seance'||E.pause)return;const s=S[E.i];E.t+=d;s.v.forEach((v,k)=>{if(E.t>=v[0]&&!E.joue.has(k)){E.joue.add(k);dis(v[1])}});
+function avance(d){if(E.vue!=='seance'||E.pause||!S.length)return;const s=S[E.i];E.t+=d;s.v.forEach((v,k)=>{if(E.t>=v[0]&&!E.joue.has(k)){E.joue.add(k);dis(v[1])}});
  if(E.t>=s.d){if(E.i+1<S.length){E.i++;E.t=0;repren=false;entre();ecran()}else{E.vue='fin';E.t=0;tais();window.G&&G.geste('repos');ecran()}}}
-function temps(){const s=S[E.i],m=E.vue==='seance'&&s.q==='maintien';$('ann').style.display=m&&!E.echec&&(!E.cam||E.cam!=='Mains')?'':'none';if(m)$('arc').setAttribute('stroke-dasharray',Math.max(.01,Q*Math.min(1,E.t/s.d))+' 999');
+function temps(){if(!S.length)return;const s=S[E.i],m=E.vue==='seance'&&s.q==='maintien';$('ann').style.display=m&&!E.echec&&(!E.cam||E.cam!=='Mains')?'':'none';if(m)$('arc').setAttribute('stroke-dasharray',Math.max(.01,Q*Math.min(1,E.t/s.d))+' 999');
  const a=E.vue==='seance'&&pref.temps==='secondes'&&(m||s.q==='retour');$('sec').hidden=!a;if(a)$('sec').textContent=Math.ceil(s.d-E.t)+' s'}
 applique();ecran();
 let h0=performance.now();(function b(n){requestAnimationFrame(b);const d=Math.min(.25,((n||h0)-h0)/1000);h0=n||h0;if(window.__stop)return;avance(d);temps();window.G&&G.image(d)})();
@@ -177,7 +180,7 @@ function camera(d){const k=nomc+'|'+E.vue+'|'+(E.pause?E.cam:'')+'|'+cam.aspect.
 const po={sourire:.7,ferme:0};let te=0,clg=2.5;
 function visage(d){te+=d;const v=/relache|repos/.test(nomc)?1:.8;po.sourire+=(v-po.sourire)*Math.min(1,d*3);let c=0;if(te>clg){const x=(te-clg)/.26;if(x<1)c=Math.sin(Math.PI*x);else clg=te+2.8+Math.random()*3}
  RF.forEach(m=>m.visible=c<.35);o.traverse(m=>{const D=m.morphTargetDictionary;if(!D)return;const i=m.morphTargetInfluences;if('sourire'in D)i[D.sourire]=po.sourire;if('ferme'in D)i[D.ferme]=c})}
-function place(){const w=$('scene').clientWidth,h=$('scene').clientHeight,s=S[E.i],c=cs(),se=E.vue==='seance'&&c&&s.q!=='relache';const m=main();const P=m.clone().project(cam);let x=(P.x+1)/2*w,y=(1-P.y)/2*h;
+function place(){if(!S.length)return;const w=$('scene').clientWidth,h=$('scene').clientHeight,s=S[E.i],c=cs(),se=E.vue==='seance'&&c&&s.q!=='relache';const m=main();const P=m.clone().project(cam);let x=(P.x+1)/2*w,y=(1-P.y)/2*h;
  const u=h/(2*Math.tan(14*Math.PI/180)*cam.position.distanceTo(m));/* px par mètre */
  if(se){const ra=Math.max(56,Math.min(.115*u,w*.2));$('ann').setAttribute('transform','');$('ann').style.transform=`translate(${x}px,${y}px) scale(${ra/54})`;$('man').style.transform=`translate(${x}px,${y}px) scale(${Math.min(ra*2.1,w*.46)/100})`;$('man').style.opacity=1}
  else{const avant=E.vue==='avant'||E.vue==='charge';$('man').style.transform=`translate(${w/2}px,${h*(avant?.5:.4)}px) scale(${Math.min(w*.42,h*.46)/100})`;$('man').style.opacity=E.vue==='seance'?0:.8}}
